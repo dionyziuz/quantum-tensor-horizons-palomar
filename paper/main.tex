@@ -1,0 +1,221 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Quantum Tensor Horizons: Machine-Verified Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Type II_1 Page Turnover, and Dynamical Tensor Networks},
+  pdfauthor={Edwin Jongsma}
+}
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Quantum Tensor Horizons: Machine-Verified Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Type $\mathrm{II}_1$ Page Turnover, and Dynamical Tensor Networks}}
+\author{Edwin Jongsma\thanks{Contact: \texttt{marvin@dionyziuz.com}. Lean 4 repository: \url{https://github.com/dionyziuz/quantum-tensor-horizons-palomar}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained Lean 4 and Mathlib formalization of eight theorems uniting finite-dimensional quantum information theory, discrete and continuum four-dimensional semiclassical horizon focusing, black-hole Page-curve turnover, and graph-theoretic dynamical tensor networks. Continuing the static Crofton and Ryu-Takayanagi tensor-network framework of Stage I, all definitions and proofs are built directly on Mathlib's Hermitian matrix spectrum, real differential calculus, and finite-graph min-cuts with zero custom axioms and zero external Lean dependencies beyond Mathlib. Part I establishes a discrete horizon foundation: equivalence of discrete quantum focusing with concavity of generalized entropy and the discrete generalized second law, a normalized three-qubit von Neumann strong subadditivity witness, derivation of the discrete quantum null energy condition with a classical null energy violation witness, a sharp covariant species bound, and layered tensor-network focusing and ringdown. Part II establishes four publication-grade bridges: general finite-dimensional Klein's inequality and bipartite subadditivity for arbitrary finite dimensions, the continuum four-dimensional quantum Raychaudhuri identity with Casimir bounce and species-bound equivalence, the two-sided Page entropy sandwich with a certified six-point greybody turnover table, and an explicit evaporating family of graph-theoretic four-boundary tensor networks exhibiting a Ryu-Takayanagi min-cut Page-curve turnover together with a discrete-to-continuum focusing limit.
+\end{abstract}
+
+\section*{Introduction}
+
+In our Stage I formalization~\cite{JongsmaQTE2026}, we established 25 Lean 4 + Mathlib theorems on static Crofton-weighted von Neumann cut entanglement and finite holographic Ryu--Takayanagi (RT) min-cut bounds over four-boundary tensor networks. The present work (\texttt{namespace QTH}) makes that tensor geometry dynamical along null horizons and lifts quantum entropy from fixed pure states to general finite-dimensional density matrices.
+
+All eight public theorems in \texttt{Challenge.lean} are proved in \texttt{Solution.lean} under \texttt{leanprover/lean4:v4.35.0-rc2} and Mathlib with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero warnings under \texttt{-DwarningAsError=true} (with six stylistic warning linters disabled in private proof submodules), and only Lean's three standard axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}).
+
+\paragraph{Honest scope and literature attribution.}
+Many core physical laws formalized here originate in classical mathematical physics: Klein's inequality~\cite{Klein1931}, bipartite subadditivity~\cite{ArakiLieb1970}, the Quantum Focusing Conjecture (QFC) and Quantum Null Energy Condition (QNEC)~\cite{BFLW2016}, the gravitational species bound~\cite{Dvali2007}, four-dimensional Schwarzschild Page curves and greybody factors~\cite{Page1976,Page1993}, and holographic tensor-network RT bounds~\cite{PYHP2015,Hayden2016}. Our contribution is their unified, kernel-verified Lean 4 + Mathlib formalization---specifically the self-contained Mathlib Hermitian-spectrum proof of general finite-dimensional Klein's inequality and bipartite subadditivity, the \texttt{Filter.Tendsto} discrete-to-continuum QFC bridge, and the explicit evaporating family of Stage I \texttt{TensorNetwork} graphs realizing a machine-verified RT min-cut Page-curve turnover. Infinite-dimensional Type~$\mathrm{III}_1$ algebraic QFT, Tomita--Takesaki modular theory, and general interacting 4D QFC remain outside the scope of this work.
+
+\section{Part I: Discrete Horizon Foundation (Theorems 1.1--1.4)}
+
+A \texttt{DiscreteHorizon} $H$ consists of a positive Newton constant $G_N > 0$, non-negative cross-sectional areas $A : \mathbb{N} \to \mathbb{R}_{\ge 0}$, and exterior matter entropy $S_{\mathrm{out}} : \mathbb{N} \to \mathbb{R}$, with generalized entropy $S_{\mathrm{gen}}(k) = A(k)/(4G_N) + S_{\mathrm{out}}(k)$, forward expansion $\Theta(k) = S_{\mathrm{gen}}(k+1) - S_{\mathrm{gen}}(k)$, second difference $\Delta^2 f(k) = f(k+2) - 2f(k+1) + f(k)$, and discrete focusing $\mathrm{DiscreteQFC}(H) :\!\iff \forall k,\, \Theta(k+1) \le \Theta(k)$.
+
+\begin{theorem}[Discrete QFC, GSL Equivalence, and 3-Qubit SSA Witness; \texttt{QTH.discrete\_qfc\_gsl\_and\_ssa\_witness}]\label{thm:1.1}
+\begin{enumerate}
+\item For every \texttt{DiscreteHorizon} $H$, $\mathrm{DiscreteQFC}(H) \iff \forall k,\, \Delta^2 S_{\mathrm{gen}}(k) \le 0$.
+\item Under $\mathrm{DiscreteQFC}(H)$, there exists $L \ge 0$ with $\lim_{k\to\infty}\Theta(k) = L$ if and only if $\forall k,\, S_{\mathrm{gen}}(k) \le S_{\mathrm{gen}}(k+1)$ (discrete GSL).
+\item There exists a normalized 3-qubit state $\psi : \mathrm{Fin}\,2 \to \mathrm{Fin}\,2 \to \mathrm{Fin}\,2 \to \mathbb{C}$ with $S(\rho_B) > 0$ strictly witnessing finite-dimensional von Neumann strong subadditivity $S(\rho_{ABC}) + S(\rho_B) < S(\rho_{AB}) + S(\rho_{BC})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part (1) follows from $\Theta(k+1) - \Theta(k) = \Delta^2 S_{\mathrm{gen}}(k)$. For Part (2), antitone sequences converge to their infimum; $\Theta(k) \ge 0$ for all $k$ iff $\inf_k \Theta(k) \ge 0$. For Part (3), the 3-qubit GHZ state $\psi = (|000\rangle + |111\rangle)/\sqrt{2}$ yields $S(\rho_{ABC}) = 0$ and $S(\rho_B) = S(\rho_{AB}) = S(\rho_{BC}) = \ln 2 > 0$.
+\end{proof}
+
+\begin{theorem}[Discrete Raychaudhuri + QFC $\implies$ Discrete QNEC and NEC Violation; \texttt{QTH.discrete\_raychaudhuri\_qnec\_and\_nec\_violation}]\label{thm:1.2}
+\begin{enumerate}
+\item Along any \texttt{DiscreteHorizon} $H$ obeying $\mathrm{DiscreteQFC}(H)$ and $\Delta^2 A(k) = -\alpha(k)\theta(k)^2 - 8\pi G_N T_{vv}(k)$ for all $k$, one has $T_{vv}(k) \ge \Delta^2 S_{\mathrm{out}}(k)/(2\pi) - \alpha(k)\theta(k)^2/(8\pi G_N)$ for all $k$.
+\item There exists a concrete horizon witness $(H, \alpha, \theta, T_{vv})$ with $\alpha(k) \ge 0$ and $S_{\mathrm{out}}(k) \ge 0$ obeying discrete Raychaudhuri, $\mathrm{DiscreteQFC}(H)$, and strict discrete QNEC while strictly violating the classical Null Energy Condition ($T_{vv}(k) < 0$ for all $k$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Substituting $\Delta^2 A(k)$ into $\Delta^2 A(k)/(4G_N) + \Delta^2 S_{\mathrm{out}}(k) \le 0$ and dividing by $2\pi > 0$ yields the discrete QNEC. Part (2) is witnessed by an explicit constant-area, concave-$S_{\mathrm{out}}$, positive-$\alpha$ construction with strictly negative $T_{vv}(k)$.
+\end{proof}
+
+\begin{theorem}[Discrete Species Bound and Sharpness; \texttt{QTH.discrete\_qfc\_species\_bound\_and\_sharpness}]\label{thm:1.3}
+\begin{enumerate}
+\item For any \texttt{DiscreteHorizon} $H$ and $N_{\mathrm{sp}} \in \mathbb{N}$, $A_0, \ell_{\mathrm{UV}}, s_0 > 0$ with $H.A(0) = A_0$, $H.S_{\mathrm{out}}(0) = 0$, $\Theta(0) \le 0$, $\mathrm{DiscreteQFC}(H)$, and $\exists K,\, N_{\mathrm{sp}} s_0 (A_0/\ell_{\mathrm{UV}}^2) \le H.S_{\mathrm{out}}(K)$, the extensive area $A_0$ cancels identically and forces $N_{\mathrm{sp}} \le \ell_{\mathrm{UV}}^2/(4 G_N s_0)$.
+\item For all $N_{\mathrm{sp}} \ge 1$ and $G_N, A_0, s_0 > 0$, there exist $H$ and $\ell_{\mathrm{UV}} > 0$ attaining exact equality $N_{\mathrm{sp}} s_0 (A_0/\ell_{\mathrm{UV}}^2) = H.S_{\mathrm{out}}(1)$ and $N_{\mathrm{sp}} = \ell_{\mathrm{UV}}^2/(4 G_N s_0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By $\mathrm{DiscreteQFC}(H)$ and $\Theta(0) \le 0$, $S_{\mathrm{gen}}(K) \le S_{\mathrm{gen}}(0) = A_0/(4G_N)$; since $H.A(K) \ge 0$, $H.S_{\mathrm{out}}(K) \le A_0/(4G_N)$, and dividing by $s_0 A_0/\ell_{\mathrm{UV}}^2 > 0$ yields the bound. Sharpness takes $\ell_{\mathrm{UV}} = \sqrt{4 G_N s_0 N_{\mathrm{sp}}}$ with constant $S_{\mathrm{gen}}(k) = A_0/(4G_N)$.
+\end{proof}
+
+\begin{theorem}[Layered Horizon Tensor-Network Focusing and Ringdown; \texttt{QTH.layered\_tn\_focusing\_and\_ringdown}]\label{thm:1.4}
+For a \texttt{LayeredHorizonTN} $TN$ with $G_N > 0$, bond dimension $\chi \ge 2$, cut counts \texttt{cutEdges}, and bulk entropy $S_{\mathrm{bulk}}$, let $TN.\mathrm{toHorizon}$ have $A(k) = \mathrm{cutEdges}(k)\ln\chi$:
+\begin{enumerate}
+\item If $(\Delta^2 \mathrm{cutEdges}(k))\ln\chi + 4 G_N \Delta^2 S_{\mathrm{bulk}}(k) \le 0$ for all $k$, then $\mathrm{DiscreteQFC}(TN.\mathrm{toHorizon})$.
+\item On isometric layers preserving \texttt{cutEdges} and $S_{\mathrm{bulk}}$ across $k, k+1, k+2$, $\Theta(k+1) = \Theta(k) = 0$.
+\item There exists a qubit ($\chi = 2$) ringdown witness obeying $\mathrm{DiscreteQFC}$ globally, strictly focusing at $k = 0$ ($\Theta(1) < \Theta(0)$), and saturating with $\Theta(k) = 0$ for all $k \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part (1) divides the focusing inequality by $4 G_N > 0$ and invokes Theorem~\ref{thm:1.1}(1). Part (2) cancels adjacent differences directly. Part (3) uses $\mathrm{cutEdges} = (2, 4, 5, 5, \dots)$, $G_N = 1$, $\chi = 2$, $S_{\mathrm{bulk}} = 0$.
+\end{proof}
+
+\section{Part II: General QIT, Continuum 4D Gravity, Page Turnover, and Dynamical Tensor Networks (Theorems 2.1--2.4)}
+
+For any finite type $n$ and Hermitian $\rho, \sigma \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$, we define $\mathrm{IsDensityMatrix}(\rho)$ by Hermiticity, positive semidefiniteness, and $\operatorname{Tr}(\rho) = 1$, von Neumann entropy $S(\rho) = -\sum_i \lambda_i \ln \lambda_i$, and quantum relative entropy $D(\rho\|\sigma) = \sum_{i,j} \lambda_i |\langle v_j | u_i \rangle|^2 (\ln \lambda_i - \ln \mu_j)$ via Mathlib's \texttt{Matrix.IsHermitian.eigenvectorBasis}.
+
+\begin{theorem}[General Finite-Dimensional Klein's Inequality and Bipartite Subadditivity; \texttt{QTH.klein\_inequality\_and\_bipartite\_subadditivity}]\label{thm:2.1}
+\begin{enumerate}
+\item For any finite type $n$ and density matrices $\rho, \sigma$ with strictly positive eigenvalues $\mu_j > 0$ for all $j$, $D(\rho\|\sigma) \ge 0$, with $D(\rho\|\sigma) = 0 \iff \rho = \sigma$.
+\item For any finite types $m, n$ and bipartite density matrix $\rho$ on $m \times n$ whose marginals $\rho_A = \operatorname{Tr}_B(\rho)$ and $\rho_B = \operatorname{Tr}_A(\rho)$ have strictly positive spectra, $S(\rho) \le S(\rho_A) + S(\rho_B)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By orthonormality of the eigenbases, the overlap matrix $P_{ij} = |\langle v_j | u_i \rangle|^2$ is doubly stochastic. Applying $x(\ln x - \ln y) \ge x - y$ (with equality iff $x = y$) termwise and summing gives $D(\rho\|\sigma) \ge \sum_i \lambda_i - \sum_j \mu_j = 1 - 1 = 0$; equality forces $\lambda_i = \mu_j$ whenever $P_{ij} > 0$, whence $\rho = \sigma$. For Part (2), applying the same pointwise bound to product overlaps $|\langle u^A_a \otimes u^B_b | w_k \rangle|^2$ against $\mu^A_a \mu^B_b$ and collapsing marginal quadratic forms yields $S(\rho) \le S(\rho_A) + S(\rho_B)$.
+\end{proof}
+
+\begin{theorem}[Continuum 4D Quantum Raychaudhuri, Casimir Bounce, and Species Bound; \texttt{QTH.continuum\_raychaudhuri\_casimir\_and\_species\_bound}]\label{thm:2.2}
+\begin{enumerate}
+\item Along a smooth null congruence with $G > 0$, $A(U) = A_{\mathrm{val}} > 0$, $\theta(U) = A'/A_{\mathrm{val}}$, $\theta' = -\theta^2/2 - \sigma^2 - 8\pi G T_{kk}$, and \texttt{HasDerivAt} hypotheses for $A, \theta, S_d$, the quantum expansion $\Theta(u) = \theta(u) + 4G S_d(u)/A(u)$ satisfies the exact 4D \texttt{HasDerivAt} identity
+\[
+\Theta'(U) = -\tfrac{1}{2}\Theta(U)^2 - \sigma^2 - \frac{4G}{A_{\mathrm{val}}}\!\left[2\pi A_{\mathrm{val}} T_{kk} - S'' - \frac{2G}{A_{\mathrm{val}}}(S')^2\right].
+\]
+\item For $E > 0$, $C > 0$, $U_b \in \mathbb{R}$, the Casimir Ermakov--Pinney bounce $A(U) = 2E(U - U_b)^2 + C/(4E)$ is strictly positive globally, $L(U) = \sqrt{A(U)}$ obeys $L'(U) = 2E(U - U_b)/L(U)$ via \texttt{HasDerivAt} and conserves $\tfrac{1}{2}(L')^2 + C/(4L^2) = E$, and the induced null stress-energy $T_{kk}(U) = -(8\pi G)^{-1}(\theta' + \theta^2/2)$ is strictly negative for all $G > 0, U \in \mathbb{R}$.
+\item For $S' \neq 0$, $A_0 \ge 2 G N_c \iff (A_0 - 2 G N_c)(S')^2 \ge 0$; for $A > 0$, $3 A \varepsilon^2 \ge G c A \iff 3 \varepsilon^2 \ge G c$; and for $\beta \neq 0$, $x > 1$, $2\beta^2 x(x-1) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part (1) applies the quotient rule to $4G S_d/A$ and completes the square into $-\tfrac{1}{2}\Theta^2$. Part (2) applies \texttt{HasDerivAt.sqrt} and simplifies $\theta' + \theta^2/2 = C/A(U)^2 > 0$. Part (3) is direct real algebra.
+\end{proof}
+
+\begin{theorem}[Type $\mathrm{II}_1$ Page-Curve Sandwich, Exact Page Time, and Greybody Table; \texttt{QTH.page\_curve\_sandwich\_and\_greybody\_table}]\label{thm:2.3}
+Let $t_{\mathrm{Page}}(\kappa) = 1 - (\kappa/(1+\kappa))^{3/2}$ and $P(S_{\mathrm{BH},0}, \kappa, \tau) = S_{\mathrm{BH},0}\min(\kappa(1 - (1-\tau)^{2/3}), (1-\tau)^{2/3})$.
+\begin{enumerate}
+\item For all $\kappa > 0$, $t_{\mathrm{Page}}(\kappa) \in (0, 1)$, balances $\kappa(1 - (1 - t_{\mathrm{Page}}(\kappa))^{2/3}) = (1 - t_{\mathrm{Page}}(\kappa))^{2/3}$, and is strictly decreasing in $\kappa$.
+\item For $S_{\mathrm{BH},0}, \kappa > 0$, $0 \le \delta < P(t_{\mathrm{Page}}(\kappa))$, and any $S_{\mathrm{rad}}$ with $\max(0, P(\tau) - \delta) \le S_{\mathrm{rad}}(\tau) \le P(\tau)$ on $[0, 1]$, one has $S_{\mathrm{rad}}(0) = S_{\mathrm{rad}}(1) = 0$, $S_{\mathrm{rad}}(t_{\mathrm{Page}}(\kappa)) > 0$, and every global maximizer $\tau_* \in [0, 1]$ satisfies $P(\tau_*) \ge P(t_{\mathrm{Page}}(\kappa)) - \delta$.
+\item The six physical greybody turnover fractions satisfy the certified bounds in Table~\ref{tab:greybody}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\caption{Lean-certified 4D Schwarzschild greybody $\kappa$ Page-time turnover bounds (Theorem~\ref{thm:2.3}(3)).}
+\label{tab:greybody}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Emission Regime & $\kappa$ & Exact $t_{\mathrm{Page}}/t_{\mathrm{evap}}$ & Lean-Certified Interval \\
+\midrule
+Thermal baseline & $1$ & $0.646447$ & $(0.646,\, 0.647)$ \\
+Zurek canonical & $4/3$ & $0.568041$ & $(0.567,\, 0.569)$ \\
+Pure spin-2 & $1.35$ & $0.564590$ & $(0.564,\, 0.566)$ \\
+Photons + gravitons & $1.484$ & $0.538232$ & $(0.537,\, 0.539)$ \\
+Pure spin-1 & $3/2$ & $0.535242$ & $(0.534,\, 0.536)$ \\
+Page 1976 mix & $1.623$ & $0.513279$ & $(0.512,\, 0.514)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof sketch]
+Part (1) uses real-power algebra and strict monotonicity of $u \mapsto u^{3/2}$ on $(0,\infty)$. Part (2) evaluates $P(0) = P(1) = 0$ and chains the sandwich inequalities at $\tau_*$ and $t_{\mathrm{Page}}(\kappa)$. Part (3) squares both sides of $a < (\kappa/(1+\kappa))^{3/2} < b$ to reduce to exact rational inequalities $a^2 < (\kappa/(1+\kappa))^3 < b^2$.
+\end{proof}
+
+\begin{theorem}[Dynamical Stage I Tensor-Network Page Turnover and Continuum QFC Limit; \texttt{QTH.tn\_dynamical\_page\_turnover\_and\_continuum\_limit}]\label{thm:2.4}
+\begin{enumerate}
+\item There exists an explicit evaporating family $TN : \mathbb{N} \to \mathrm{TensorNetwork}\,(\mathrm{Fin}\,5)\,(\mathrm{Fin}\,4)\,(\lambda\_.\,2)$ with injective boundary maps such that the Stage I RT min-cut area $S_{\mathrm{TN}}(k) = \mathrm{rtMinCutArea}(TN(k), \{0,1\})$ satisfies strict Page-curve turnover $S_{\mathrm{TN}}(0) < S_{\mathrm{TN}}(2)$ and $S_{\mathrm{TN}}(4) < S_{\mathrm{TN}}(2)$ together with discrete concavity $\Delta^2 S_{\mathrm{TN}}(k) \le 0$ for all $k \le 2$.
+\item For any $G_N > 0$, $u_0 \in \mathbb{R}$, and twice-differentiable $A, S_{\mathrm{out}} : \mathbb{R} \to \mathbb{R}$ with $S_{\mathrm{gen}}(u) = A(u)/(4G_N) + S_{\mathrm{out}}(u)$, the rescaled discrete second difference $(S_{\mathrm{gen}}(u_0 + 2h) - 2 S_{\mathrm{gen}}(u_0 + h) + S_{\mathrm{gen}}(u_0))/h^2$ converges as $h \to 0^+$ to $A''/(4G_N) + S''$; hence discrete QFC for all sufficiently small $h > 0$ implies continuum QFC $A''/(4G_N) + S'' \le 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part (1) uses a 5-vertex star network (center $4$, boundary $\{0,1,2,3\}$) with radiation edge bond dimensions $2^{\min(k,4)}$ and horizon edge bond dimensions $2^{4 - \min(k,4)}$. Only two cuts are homologous to $\{0,1\}$, namely $\{0,1\}$ (area $2k$) and $\{0,1,4\}$ (area $2(4-k)$), giving exact Page turnover $S_{\mathrm{TN}} = (0, 2, 4, 2, 0)$ and $\Delta^2 S_{\mathrm{TN}} = (0, -4, 0) \le 0$ on $k \le 2$. Part (2) applies the mean value theorem twice to $S_{\mathrm{gen}}$ and uses \texttt{le\_of\_tendsto}.
+\end{proof}
+
+\section{Alignment Table}
+
+Table~\ref{tab:align} records the exact 1-to-1 bijection between manuscript theorems and Lean 4 declarations in \texttt{Challenge.lean}, \texttt{Solution.lean}, and \texttt{comparator.json}.
+
+\begin{table}[h]
+\centering
+\caption{Exact theorem alignment across manuscript, \texttt{Challenge.lean}, and \texttt{comparator.json}.}
+\label{tab:align}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Manuscript Ref & Lean 4 Identifier (\texttt{QTH.*}) \\
+\midrule
+Theorem~\ref{thm:1.1} & \texttt{QTH.discrete\_qfc\_gsl\_and\_ssa\_witness} \\
+Theorem~\ref{thm:1.2} & \texttt{QTH.discrete\_raychaudhuri\_qnec\_and\_nec\_violation} \\
+Theorem~\ref{thm:1.3} & \texttt{QTH.discrete\_qfc\_species\_bound\_and\_sharpness} \\
+Theorem~\ref{thm:1.4} & \texttt{QTH.layered\_tn\_focusing\_and\_ringdown} \\
+Theorem~\ref{thm:2.1} & \texttt{QTH.klein\_inequality\_and\_bipartite\_subadditivity} \\
+Theorem~\ref{thm:2.2} & \texttt{QTH.continuum\_raychaudhuri\_casimir\_and\_species\_bound} \\
+Theorem~\ref{thm:2.3} & \texttt{QTH.page\_curve\_sandwich\_and\_greybody\_table} \\
+Theorem~\ref{thm:2.4} & \texttt{QTH.tn\_dynamical\_page\_turnover\_and\_continuum\_limit} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{JongsmaQTE2026}
+E.~Jongsma, \emph{Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds}, Lean 4 + Mathlib repository, \url{https://github.com/dionyziuz/quantum-tensor-entropy-palomar}, 2026.
+
+\bibitem{Klein1931}
+O.~Klein, \emph{Zur quantenmechanischen Begr\"undung des zweiten Hauptsatzes der W\"armetheorie}, Z.\ Phys.\ \textbf{72} (1931), 767--775.
+
+\bibitem{ArakiLieb1970}
+H.~Araki and E.~H.~Lieb, \emph{Entropy inequalities}, Commun.\ Math.\ Phys.\ \textbf{18} (1970), 160--170.
+
+\bibitem{Page1976}
+D.~N.~Page, \emph{Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole}, Phys.\ Rev.\ D \textbf{13} (1976), 198--206.
+
+\bibitem{Page1993}
+D.~N.~Page, \emph{Information in black hole radiation}, Phys.\ Rev.\ Lett.\ \textbf{71} (1993), 3743--3746.
+
+\bibitem{Dvali2007}
+G.~Dvali, \emph{Black holes and large $N$ species solution to the hierarchy problem}, Fortsch.\ Phys.\ \textbf{58} (2010), 528--536, arXiv:0706.2050.
+
+\bibitem{PYHP2015}
+F.~Pastawski, B.~Yoshida, D.~Harlow, and J.~Preskill, \emph{Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence}, JHEP \textbf{06} (2015), 149.
+
+\bibitem{BFLW2016}
+R.~Bousso, Z.~Fisher, S.~Leichenauer, and A.~C.~Wall, \emph{Quantum focusing conjecture}, Phys.\ Rev.\ D \textbf{93} (2016), 064044.
+
+\bibitem{Hayden2016}
+P.~Hayden, S.~Nezami, X.-L.~Qi, N.~Thomas, M.~Walter, and Z.~Yang, \emph{Holographic duality from random tensor networks}, JHEP \textbf{11} (2016), 009.
+
+\end{thebibliography}
+
+\end{document}
