@@ -74,7 +74,7 @@ theorem first_law_and_law3_blindness_witness :
            qRelEntropy (ρ s) σ hρ hσ = D s)) :=
   qth_thm_2_1
 
-/-- **Theorem 2.2 (Law 2 ↔ Noisy Holographic QEC Capacity Equivalence & Tensor-Network Threshold)** -/
+/-- **Theorem 2.2 (Linear Rewriting of Law 2 & Five-Vertex Graph Min-Cut Noise Threshold)** -/
 theorem law2_noisy_qec_equivalence_and_tn_threshold :
     (∀ (G_N δA δS δK δD : ℝ), 0 < G_N → δD = δK - δS →
       ((δA / (4 * G_N) + δS = 0) ↔ (δA / (4 * G_N) = δD - δK)) ∧

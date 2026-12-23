@@ -7,7 +7,7 @@ public import Mathlib
 namespace QTH
 
 /-!
-# Quantum Tensor Horizons & Modular QEC (`QTH`) — Core Definitions
+# Quantum Tensor Horizons & Modular Entropy (`QTH`) — Core Definitions
 
 Pure term-mode definitions shared across `Challenge.lean` and `Solution.lean`.
 Note on Mathlib totalization: `vnEntropy`, `qRelEntropy`, and `modEnergy` use Mathlib's
@@ -21,7 +21,7 @@ Provenance summary:
   2.3(1) (standard qubit depolarizing monotonicity), 3.1(1) (BFLW 2016), 3.2(1) (Page 2013), and
   3.3(2) (standard single-variable forward second-difference limit).
 - Program-specific finite witnesses, algebraic syntheses, and certified rational brackets:
-  Theorems 2.1(2), 2.2, 2.3(2), 3.1(2), 3.2(2)–(3), and 3.3(1).
+  Theorems 2.1(2), 2.2, 2.3(2)–(3), 3.1(2), 3.2(2)–(3), and 3.3(1).
 - Wider literature priority beyond the cited references is unknown and not claimed. -/
 
 /-- Finite-dimensional density matrix: Hermitian, positive semidefinite, unit trace. -/
@@ -179,7 +179,7 @@ theorem first_law_and_law3_blindness_witness :
            qRelEntropy (ρ s) σ hρ hσ = D s)) := by
   sorry
 
-/-- **Theorem 2.2 (Law 2 ↔ Noisy Holographic QEC Capacity Equivalence & Tensor-Network Threshold)** -/
+/-- **Theorem 2.2 (Linear Rewriting of Law 2 & Five-Vertex Graph Min-Cut Noise Threshold)** -/
 theorem law2_noisy_qec_equivalence_and_tn_threshold :
     (∀ (G_N δA δS δK δD : ℝ), 0 < G_N → δD = δK - δS →
       ((δA / (4 * G_N) + δS = 0) ↔ (δA / (4 * G_N) = δD - δK)) ∧

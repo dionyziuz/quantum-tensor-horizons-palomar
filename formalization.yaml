@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Quantum Tensor Horizons and Modular QEC: Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
+  name: "Quantum Tensor Horizons and Modular Entropy: Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
   description: >-
     A self-contained Lean 4 and Mathlib formalization suite of 8 theorems under namespace QTH
     spanning finite-dimensional quantum information theory, matrix-instantiated emergent-gravity
@@ -53,7 +53,7 @@ classification:
   msc2020: ["81P45", "83C57", "81P42", "68V20"]
 
 sources:
-  - title: "Quantum Tensor Horizons and Modular QEC: A Lean 4 Formalization Suite for Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
+  - title: "Quantum Tensor Horizons and Modular Entropy: A Lean 4 Formalization Suite for Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
     authors:
       - "Edwin Jongsma"
     id: "https://github.com/dionyziuz/quantum-tensor-horizons-palomar"
@@ -69,8 +69,8 @@ sources:
       single-variable forward second-difference limit).
       Program-specific finite witnesses, algebraic syntheses, and certified rational brackets:
       Theorems 2.1(2) (explicit sigma = diag(1/3, 2/3) witness with kernel-certified D''(0) = 9/2),
-      2.2 (linear Law 2 rewriting and 5-vertex graph min-cut noise threshold), 2.3(2) (certified
-      rational brackets), 3.1(2) (explicit Casimir Ermakov-Pinney bounce witness), 3.2(2)-(3)
+      2.2 (linear Law 2 rewriting and 5-vertex graph min-cut noise threshold), 2.3(2)-(3) (certified
+      rational brackets and explicit 2x2 depolarizing matrix instantiation), 3.1(2) (explicit Casimir Ermakov-Pinney bounce witness), 3.2(2)-(3)
       (two-sided scalar Page sandwich and certified 6-point greybody intervals), and 3.3(1)
       (evaporating 5-vertex TensorNetwork min-cut turnover).
       Wider literature priority for these finite witnesses, algebraic syntheses, and numerical
@@ -274,12 +274,13 @@ status:
     strictly positive eigenvalues of sigma, while Theorem 1.1(2) proves bipartite subadditivity
     for all bipartite density matrices including rank-deficient marginals, and Theorem 1.2(1)-(2)
     hold on arbitrary Hermitian matrices via Mathlib's totalized Real.log (log 0 = 0, log(-x) =
-    log|x|); (2) inside Lean, Theorem 1.1(1) -> Theorem 1.2(3) -> Theorems 2.1(2) & 2.3 form a
-    kernel-checked Matrix chain (via a general finite-dimensional diagonal spectral bridge
-    instantiating IsDensityMatrix, vnEntropy, modEnergy, and qRelEntropy on explicit 2x2 complex
-    thermal and depolarizing qubits), and Stage I's TensorNetwork/rtMinCutArea definitions link
-    into Theorems 2.2(2) and 3.3(1), while Theorem 2.2(1) and Part III's 4D continuum calculus
-    (Theorems 3.1, 3.2, 3.3(2)) are modular real-calculus companions; (3) Theorem 2.2(2)
+    log|x|); (2) inside Lean, Theorem 1.1(1) -> Theorem 1.2(3) and Theorem 1.2(1)-(2) ->
+    Theorems 2.1(2) & 2.3 form kernel-checked Matrix chains (via a general finite-dimensional
+    diagonal spectral bridge instantiating IsDensityMatrix, vnEntropy, modEnergy, and qRelEntropy
+    on explicit 2x2 complex thermal and depolarizing qubits), and Stage I's
+    TensorNetwork/rtMinCutArea definitions link into Theorems 2.2(2) and 3.3(1), while Theorem
+    2.2(1) and Part III's 4D continuum calculus (Theorems 3.1, 3.2, 3.3(2)) are modular
+    real-calculus companions; (3) Theorem 2.2(2)
     and Theorem 3.3(1) evaluate purely graph-theoretic base-2 min-cut capacities (realized in
     Solution by 5-vertex star witnesses with vertex := fun _ _ _ => 0, without formalized QEC
     encoding/recovery maps), and Theorem 3.3(2) proves generalized-entropy concavity S_gen''(u_0)

@@ -7,7 +7,7 @@ public import Mathlib
 namespace QTH
 
 /-!
-# Quantum Tensor Horizons & Modular QEC (`QTH`) — Core Definitions
+# Quantum Tensor Horizons & Modular Entropy (`QTH`) — Core Definitions
 
 Pure term-mode definitions shared across `Challenge.lean` and `Solution.lean`.
 Note on Mathlib totalization: `vnEntropy`, `qRelEntropy`, and `modEnergy` use Mathlib's
