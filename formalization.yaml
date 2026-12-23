@@ -2,53 +2,43 @@
 version: "v0.4"
 
 project:
-  name: "Quantum Tensor Horizons: Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Schwarzschild Page Turnover, and Dynamical Tensor Networks"
+  name: "Quantum Tensor Horizons and Modular QEC: Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
   description: >-
-    A self-contained Lean 4 and Mathlib formalization of 8 theorems under namespace QTH uniting
-    discrete horizon focusing, general finite-dimensional quantum information theory, continuum
-    4D semiclassical Raychaudhuri calculus, scalar 4D Schwarzschild Page-curve turnover, and
-    graph-theoretic dynamical tensor-network min-cut geometry. Built directly on Mathlib's
-    Hermitian matrix spectrum (Matrix.IsHermitian.eigenvalues), real calculus (HasDerivAt,
-    Filter.Tendsto), and finite-graph cuts with zero custom axioms and zero external Lean
-    dependencies beyond Mathlib, this repository establishes two parts:
-    (Part I, Theorems 1.1-1.4 — Discrete Horizon Foundation) Equivalence of discrete Quantum
-    Focusing (DiscreteQFC) with discrete concavity of generalized entropy and (under DiscreteQFC)
-    equivalence of asymptotic non-negative forward difference with the discrete Generalized Second Law
-    (GSL), together with a normalized 3-qubit horizon slice state witnessing strict
-    finite-dimensional von Neumann strong subadditivity S(ABC) + S(B) < S(AB) + S(BC)
-    (Theorem 1.1); derivation of a discrete Quantum Null Energy inequality from DiscreteQFC and a
-    phenomenological discrete null Raychaudhuri surrogate (with decoupled expansion parameter theta
-    and area-integrated flux T_vv), paired with a concrete non-vacuous witness obeying the
-    surrogate, DiscreteQFC, and strict discrete QNEC while strictly violating T_vv(k) < 0
-    (Theorem 1.2); covariant light-sheet derivation of the discrete species bound
-    N_sp <= l_UV^2 / (4 G_N s_0) via exact extensive area cancellation together with an exact
-    threshold sharpness witness for all N_sp >= 1 and G_N, A_0, s_0 > 0 (Theorem 1.3); and layered
-    horizon tensor-network focusing, isometric-layer saturation (quantumExpansion = 0), and a
-    concrete qubit (chi = 2) ringdown witness (Theorem 1.4).
-    (Part II, Theorems 2.1-2.4 — General QIT, Continuum 4D Gravity, and Graph-Theoretic Tensor
-    Networks) General finite-dimensional Klein's inequality D(rho || sigma) >= 0 with equality
-    iff rho = sigma for arbitrary finite types n and density matrices rho, sigma with strictly
-    positive sigma eigenvalues, together with rank-unrestricted general finite-dimensional bipartite
-    subadditivity S(rho_AB) <= S(rho_A) + S(rho_B) for arbitrary finite types m, n including
-    rank-deficient marginals (Theorem 2.1); exact continuum 4D quantum Raychaudhuri identity via
-    HasDerivAt, Casimir Ermakov-Pinney bounce positivity and energy conservation with strict
-    negative null stress-energy T_kk < 0, and auxiliary real-algebra positive-factor equivalences
-    (Theorem 2.2); exact 4D Schwarzschild Page-time fraction tPageFrac(kappa) = 1 - (kappa/(1+kappa))^(3/2),
-    strict monotonicity in kappa > 0, two-sided scalar Page entropy sandwich with endpoint
-    vanishing, strict interior turnover, and maximizer trapping, plus certified rational interval
-    bounds across six physical greybody ratios kappa in {1, 4/3, 1.35, 1.484, 3/2, 1.623}
-    (Theorem 2.3); and an explicit graph-theoretic evaporating family of 5-vertex 4-boundary
-    TensorNetwork graphs (with zero uncontracted bulk vertex tensors, continuing Stage I
-    quantum-tensor-entropy-palomar) whose base-2 graph min-cut edge capacity rtMinCutArea
-    exhibits a strict Page-curve turnover (0 < 4 and 0 < 4 bits at slices 0, 2, 4) and discrete
-    concavity on the evaporation window k <= 2, together with a Filter.Tendsto continuum limit
-    showing that rescaled discrete generalized entropy second differences converge to
-    S_gen''(u_0) = A''/(4 G_N) + S'' as h -> 0+, so eventual discrete concavity for sufficiently
-    small h > 0 implies continuum concavity A''/(4 G_N) + S'' <= 0 (which coincides with 4D
-    continuum QFC Theta' <= 0 when theta * Theta = 0) (Theorem 2.4).
-    Infinite-dimensional Type III_1 algebraic QFT, Type II_1 von Neumann algebras,
-    Tomita-Takesaki modular theory, and general interacting 4D QFC remain outside the scope of
-    this finite-dimensional and semiclassical formalization and are not proved or claimed here.
+    A self-contained Lean 4 and Mathlib formalization suite of 8 theorems under namespace QTH
+    organized into three modular components spanning finite-dimensional quantum information
+    theory, scalar emergent-gravity state-class benchmarks, graph-theoretic min-cut noise
+    thresholds, and 4D semiclassical horizon calculus. Built directly on Mathlib's Hermitian
+    matrix spectrum (Matrix.IsHermitian.eigenvalues), single-variable real differential calculus
+    (HasDerivAt, Filter.Tendsto), and finite-graph min-cuts with zero custom axioms and zero
+    external Lean dependencies beyond Mathlib:
+    (Part I, Theorems 1.1-1.2) Finite-dimensional Klein's inequality D(rho || sigma) >= 0 with
+    equality iff rho = sigma for full-rank sigma (forall j, 0 < hsigma.eigenvalues j),
+    rank-unrestricted general finite-dimensional bipartite subadditivity S(rho_AB) <= S(rho_A) +
+    S(rho_B) covering rank-deficient marginals (Theorem 1.1), and the master modular
+    relative-entropy decomposition D(rho || sigma) = (modEnergy rho sigma - modEnergy sigma sigma)
+    - (vnEntropy rho - vnEntropy sigma) with self-collapse, Klein rigidity, and iso-entropic
+    collapse, proved directly by invoking Theorem 1.1(1) in Lean (Theorem 1.2).
+    (Part II, Theorems 2.1-2.3) Local-neighborhood First Law of Entanglement (S' = K') and strict
+    first-order blindness of relative entropy (D'(0) = 0) from Klein's inequality on nhds 0,
+    witnessed on a scalar mixed thermal qubit sigma = diag(1/3, 2/3) with S'(0) = K'(0) = log 2 > 0,
+    D'(0) = 0, kernel-certified HasDerivAt D (D' s) s on (-1/3, 2/3) and HasDerivAt D' (9/2) 0,
+    and D(s) > 0 for s in (-1/3, 2/3) \ {0} (Theorem 2.1); linear rewriting of Law 2 under
+    delta D = delta K - delta S (for G_N > 0) paired with a 5-vertex TensorNetwork base-2
+    graph-capacity noise threshold (Theorem 2.2); and strictly decreasing depolarizing-channel
+    scalar relative entropy D_dep(p) = log 2 - binEntropy(p/2) on (0, 1) with certified rational
+    brackets for log 2 and p in {1/5, 1/2, 4/5} (Theorem 2.3).
+    (Part III, Theorems 3.1-3.3) Continuum 4D HasDerivAt quantum Raychaudhuri identity and
+    Casimir Ermakov-Pinney bounce positivity, HasDerivAt L, energy conservation, HasDerivAt theta,
+    and strict T_kk < 0 for G_N > 0 (Theorem 3.1); 4D Schwarzschild Page-time fraction
+    tPageFrac(kappa), two-sided scalar Page entropy sandwich with endpoint vanishing and maximizer
+    trapping, plus certified rational interval bounds across six greybody ratios kappa in
+    {1, 4/3, 1.35, 1.484, 3/2, 1.623} (Theorem 3.2); and existence of an evaporating family of
+    5-vertex TensorNetwork graphs with injective boundary maps whose base-2 graph min-cut capacity
+    satisfies strict Page turnover and concavity on k <= 2 together with a Filter.Tendsto
+    generalized-entropy concavity limit under eventual discrete concavity (Theorem 3.3).
+    Infinite-dimensional Type III_1 algebraic QFT, Type II_1 von Neumann algebras, Tomita-Takesaki
+    modular theory, formal QEC encoding/recovery channels, and general interacting 4D QFC remain
+    outside the scope of this work.
   authors:
     - "Edwin Jongsma"
   license: "MIT"
@@ -56,32 +46,32 @@ project:
     - "Edwin Jongsma"
 
 classification:
-  arxiv: ["quant-ph", "gr-qc", "math-ph"]
+  arxiv: ["cs.LO", "quant-ph", "math-ph"]
   msc2020: ["81P45", "83C57", "81P42", "68V20"]
 
 sources:
-  - title: "Quantum Tensor Horizons: A Lean 4 Formalization Suite for Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Schwarzschild Page Turnover, and Graph-Theoretic Tensor Networks"
+  - title: "Quantum Tensor Horizons and Modular QEC: A Lean 4 Formalization Suite for Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
     authors:
       - "Edwin Jongsma"
     id: "https://github.com/dionyziuz/quantum-tensor-horizons-palomar"
     type: "paper"
     relationship: "formalizes"
     note: >-
-      Standalone Lean 4 + Mathlib formalization and companion manuscript (paper/main.tex)
-      establishing 8 machine-checked theorems under namespace QTH. Partition relative to cited
-      background literature (Klein 1931; Araki & Lieb 1970; Page 1976, 1993; Dvali 2007;
-      Pastawski et al. 2015; Bousso et al. 2016; Hayden et al. 2016; Jongsma Stage I
-      quantum-tensor-entropy-palomar 2026): (a) Classical / adapted mathematical physics
-      results formalized in Lean 4 + Mathlib include Klein's inequality and bipartite
-      subadditivity (Theorem 2.1), discrete and continuum 4D quantum Raychaudhuri / QNEC /
-      species-bound identities (Theorems 1.1-1.3 and 2.2), and the Schwarzschild Page-time
-      formula and greybody turnover table (Theorem 2.3); (b) Program-specific formalization
-      and bridging contributions include the self-contained Mathlib Hermitian-spectrum proof
-      of general finite-dimensional Klein's inequality and bipartite subadditivity, the
-      discrete-to-continuum Filter.Tendsto QFC limit, and the explicit evaporating family of
-      graph-theoretic 4-boundary TensorNetwork graphs exhibiting a kernel-verified Ryu-Takayanagi
-      min-cut Page-curve turnover (Theorems 1.4 and 2.4). Wider literature priority outside the
-      cited references is unknown.
+      Standalone Lean 4 + Mathlib formalization suite and companion manuscript (paper/main.tex)
+      establishing 8 machine-checked theorems under namespace QTH.
+      Classical mathematical physics and standard calculus formalized in Lean 4: Theorems 1.1
+      (Klein 1931; Araki-Lieb 1970), 1.2 (Casini 2008), 2.1(1) (Blanco-Casini-Hung-Myers 2013),
+      2.3(1) (standard qubit depolarizing monotonicity), 3.1(1) (BFLW 2016 quantum Raychaudhuri
+      identity), 3.2(1) (Page 2013 Schwarzschild Page-time fraction), and 3.3(2) (standard
+      single-variable forward second-difference limit).
+      Program-specific finite witnesses, algebraic syntheses, and certified rational brackets:
+      Theorems 2.1(2) (explicit sigma = diag(1/3, 2/3) witness with kernel-certified D''(0) = 9/2),
+      2.2 (linear Law 2 rewriting and 5-vertex graph min-cut noise threshold), 2.3(2) (certified
+      rational brackets), 3.1(2) (explicit Casimir Ermakov-Pinney bounce witness), 3.2(2)-(3)
+      (two-sided scalar Page sandwich and certified 6-point greybody intervals), and 3.3(1)
+      (evaporating 5-vertex TensorNetwork min-cut turnover).
+      Wider literature priority for these finite witnesses, algebraic syntheses, and numerical
+      brackets beyond the cited references is unknown and not claimed.
   - title: "Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds"
     authors:
       - "Edwin Jongsma"
@@ -89,39 +79,9 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Stage I companion formalization introducing the graph-theoretic 4-boundary TensorNetwork,
-      homologousCuts, rtCutBond, and rtMinCutArea definitions continued dynamically in
-      Theorem 2.4 of this repository.
-  - title: "Quantum focusing conjecture"
-    authors:
-      - "Raphael Bousso"
-      - "Zachary Fisher"
-      - "Stefan Leichenauer"
-      - "Aron C. Wall"
-    id: "https://doi.org/10.1103/PhysRevD.93.064044"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Introduced the Quantum Focusing Conjecture (QFC) and Quantum Null Energy Condition (QNEC)
-      formalized in discrete and 4D semiclassical form in Theorems 1.1-1.3 and 2.2.
-  - title: "Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole"
-    authors:
-      - "Don N. Page"
-    id: "https://doi.org/10.1103/PhysRevD.13.198"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Established the 4D Schwarzschild greybody entropy-production ratios kappa formalized in
-      Theorem 2.3.
-  - title: "Information in black hole radiation"
-    authors:
-      - "Don N. Page"
-    id: "https://doi.org/10.1103/PhysRevLett.71.3743"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Introduced the black-hole radiation Page curve formalized in Theorem 2.3 and realized
-      graph-theoretically on TensorNetwork min-cuts in Theorem 2.4.
+      Stage I companion formalization (commit de163f2593325ae6d62fc316086f943b9d69679f)
+      introducing the five graph-theoretic 4-boundary definitions TensorNetwork, tnCutEdges,
+      rtCutBond, homologousCuts, and rtMinCutArea reused in Theorems 2.2 and 3.3.
   - title: "Zur quantenmechanischen Begrundung des zweiten Hauptsatzes der Warmetheorie"
     authors:
       - "Oskar Klein"
@@ -130,7 +90,7 @@ sources:
     relationship: "independently-proves"
     note: >-
       Original proof of Klein's inequality D(rho || sigma) >= 0 formalized for arbitrary finite
-      dimensions in Theorem 2.1(1).
+      dimensions with full-rank sigma in Theorem 1.1(1) and applied in Theorem 1.2(3).
   - title: "Entropy inequalities"
     authors:
       - "Huzihiro Araki"
@@ -140,25 +100,127 @@ sources:
     relationship: "independently-proves"
     note: >-
       Original proof of finite-dimensional bipartite subadditivity of von Neumann entropy
-      formalized in Theorem 2.1(2).
+      formalized without full-rank marginal restrictions in Theorem 1.1(2).
+  - title: "Relative entropy and the Bekenstein bound"
+    authors:
+      - "Horacio Casini"
+    id: "https://doi.org/10.1088/0264-9381/25/20/205021"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes the modular relative-entropy decomposition D(rho || sigma) = Delta<K_sigma> - Delta S >= 0
+      formalized for finite-dimensional matrices in Theorem 1.2 (arXiv:0804.2182).
+  - title: "Relative entropy and holography"
+    authors:
+      - "David D. Blanco"
+      - "Horacio Casini"
+      - "Ling-Yan Hung"
+      - "Robert C. Myers"
+    id: "https://doi.org/10.1007/JHEP08(2013)060"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Derives the First Law of Entanglement (Delta S = Delta<K>) and vanishing first-order relative
+      entropy from Klein positivity, formalized in Theorem 2.1(1) (arXiv:1305.3182, Section 2.1).
+  - title: "Canonical energy is quantum Fisher information"
+    authors:
+      - "Nima Lashkari"
+      - "Mark Van Raamsdonk"
+    id: "https://doi.org/10.1007/JHEP04(2016)153"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Identifies second-order relative entropy with Quantum Fisher Information, motivating the
+      explicit D''(0) = 9/2 mixed-qubit witness in Theorem 2.1(2) (arXiv:1508.00897).
+  - title: "From quantum relative entropy to the semiclassical Einstein equations"
+    authors:
+      - "Philipp Dorau"
+      - "Albert Much"
+    id: "https://doi.org/10.1103/lmq8-nsty"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Relative-entropy formulation of semiclassical Einstein equations (Phys. Rev. Lett. 136,
+      091602, 2026, arXiv:2510.24491) motivating the finite-dimensional Law 2 vs. Law 3 first-order
+      blindness and state-class separation analysis in Theorems 1.2 and 2.1-2.3.
+  - title: "Entanglement equilibrium and the Einstein equation"
+    authors:
+      - "Ted Jacobson"
+    id: "https://doi.org/10.1103/PhysRevLett.116.201101"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Entanglement-equilibrium formulation (Law 2) analyzed alongside Law 1 and Law 3 in
+      Theorems 2.1-2.2.
+  - title: "Quantum focusing conjecture"
+    authors:
+      - "Raphael Bousso"
+      - "Zachary Fisher"
+      - "Stefan Leichenauer"
+      - "Aron C. Wall"
+    id: "https://doi.org/10.1103/PhysRevD.93.064044"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Derives the 4D quantum expansion and quantum Raychaudhuri identity formalized in
+      Theorem 3.1(1).
+  - title: "Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole"
+    authors:
+      - "Don N. Page"
+    id: "https://doi.org/10.1103/PhysRevD.13.198"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes the 4D Schwarzschild greybody entropy-production ratios kappa (including 1.623)
+      certified in Theorem 3.2(3).
   - title: "Entropy evaporated by a black hole"
     authors:
       - "Wojciech H. Zurek"
     id: "https://doi.org/10.1103/PhysRevLett.49.1683"
     type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Derives the canonical radiation-to-black-hole entropy ratio kappa = 4/3 certified in
+      Theorem 3.2(3).
+  - title: "Comment on 'Entropy evaporated by a black hole'"
+    authors:
+      - "Don N. Page"
+    id: "https://doi.org/10.1103/PhysRevLett.50.1013"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Refines the 4D Schwarzschild massless species entropy-production ratios kappa certified
+      in Theorem 3.2(3).
+  - title: "Information in black hole radiation"
+    authors:
+      - "Don N. Page"
+    id: "https://doi.org/10.1103/PhysRevLett.71.3743"
+    type: "paper"
     relationship: "background"
     note: >-
-      Introduced the canonical radiation-to-black-hole entropy ratio kappa = 4/3 certified in
-      Theorem 2.3(3).
+      Motivating background introducing the black-hole radiation Page curve (not directly
+      formalized in the random-unitary Haar ensemble form; informs Theorems 3.2-3.3).
   - title: "Time dependence of Hawking radiation entropy"
     authors:
       - "Don N. Page"
     id: "https://doi.org/10.1088/1475-7516/2013/09/028"
     type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Derives the 4D Schwarzschild Page-time fraction tPageFrac(kappa) = 1 - (kappa/(1+kappa))^(3/2)
+      and greybody values formalized in Theorem 3.2(1) and (3).
+  - title: "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence"
+    authors:
+      - "Fernando Pastawski"
+      - "Beni Yoshida"
+      - "Daniel Harlow"
+      - "John Preskill"
+    id: "https://doi.org/10.1007/JHEP06(2015)149"
+    type: "paper"
     relationship: "background"
     note: >-
-      Detailed 4D Schwarzschild Page-time fraction analysis across massless particle species
-      ratios kappa formalized in Theorem 2.3.
+      Holographic QEC and tensor-network RT min-cut framework motivating the graph-theoretic
+      min-cut constructions in Theorems 2.2(2) and 3.3(1).
   - title: "Holographic duality from random tensor networks"
     authors:
       - "Patrick Hayden"
@@ -171,56 +233,52 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Random tensor-network Ryu-Takayanagi min-cut framework motivating the dynamical
-      evaporating TensorNetwork construction in Theorem 2.4.
-  - title: "Black holes and large N species solution to the hierarchy problem"
-    authors:
-      - "Gia Dvali"
-    id: "https://doi.org/10.1002/prop.201000009"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Introduced the gravitational species bound formalized in Theorems 1.3 and 2.2.
-  - title: "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence"
-    authors:
-      - "Fernando Pastawski"
-      - "Beni Yoshida"
-      - "Daniel Harlow"
-      - "John Preskill"
-    id: "https://doi.org/10.1007/JHEP06(2015)149"
-    type: "paper"
-    relationship: "background"
-    note: >-
-      Tensor-network Ryu-Takayanagi min-cut framework extended to dynamical evaporating
-      families in Theorems 1.4 and 2.4.
+      Random tensor-network Ryu-Takayanagi min-cut framework motivating the graph-theoretic
+      min-cut constructions in Theorems 2.2(2) and 3.3(1).
 
 related_formalizations:
   - id: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
     relationship: "adapts"
     note: >-
-      Quantum Tensor Entropy (Stage I): reuses the pure-Mathlib 4-boundary TensorNetwork,
-      homologousCuts, rtCutBond, and rtMinCutArea definitions from Stage I (MIT licensed,
-      same author) to construct an evaporating dynamical tensor-network Page curve in
-      Theorem 2.4.
+      Quantum Tensor Entropy (Stage I, commit de163f2593325ae6d62fc316086f943b9d69679f): copies
+      the five pure-Mathlib 4-boundary definitions TensorNetwork, tnCutEdges, rtCutBond,
+      homologousCuts, and rtMinCutArea (MIT licensed, same author) into Challenge.lean and
+      Solution/Defs.lean for Theorems 2.2 and 3.3; all 8 theorems and remaining 10 definitions
+      in QTH are new.
+  - id: "https://github.com/Timeroot/Lean-QuantumInfo"
+    relationship: "independent"
+    note: >-
+      Independent Lean 4 + Mathlib formalization of quantum information theory (A. Meiburg,
+      L. A. Lessa, R. Soldati, arXiv:2510.08672) covering finite-dimensional quantum relative
+      entropy and entropy inequalities overlapping with Part I (Theorems 1.1-1.2). No code is
+      imported or vendored from this repository.
+  - id: "https://github.com/LionSR/QICLean"
+    relationship: "independent"
+    note: >-
+      Independent Lean 4 + Mathlib quantum information library (Sirui Lu et al.) covering von
+      Neumann entropy, quantum relative entropy, Klein's inequality, and strong subadditivity
+      overlapping with Part I (Theorems 1.1-1.2). No code is imported or vendored from this
+      repository.
 
 status:
   scope: >-
-    All 8 public theorems in Challenge.lean are proved in Solution.lean with zero sorry, zero
-    admit, zero native_decide, zero warnings under -DwarningAsError=true (with six stylistic
-    warning linters — unusedVariables, deprecated, unusedSimpArgs, unusedTactic,
-    unnecessarySeqFocus, unreachableTactic — disabled in Solution/Part1.lean and
-    Solution/Part2.lean), and only Lean's three standard axioms ([propext, Quot.sound,
-    Classical.choice]). Explicit scope boundaries: (1) Theorem 2.1 proves general
-    finite-dimensional Klein's inequality for density matrices rho, sigma with strictly positive
-    sigma eigenvalues (forall j, 0 < hsigma.eigenvalues j) and rank-unrestricted general
-    finite-dimensional bipartite subadditivity for any bipartite density matrix rho (including
-    rank-deficient marginals); (2) Theorem 1.2 uses a phenomenological discrete Raychaudhuri
-    surrogate (decoupled theta, area-integrated T_vv); (3) Theorem 2.4 Part 1 proves base-2
-    graph-theoretic edge-capacity min-cut concavity on the evaporation window k <= 2 (slices 0..4,
-    with zero uncontracted bulk vertex tensors), and Part 2 proves continuum concavity
-    S_gen''(u_0) = A''/(4 G_N) + S'' <= 0 (matching 4D QFC Theta' <= 0 when theta * Theta = 0);
+    All 8 public theorems in Challenge.lean (which holds 8 deliberate theorem-body sorry stubs
+    and 0 sorry in definitions) are proved in Solution.lean with zero sorry, zero admit, zero
+    native_decide, zero warnings under -DwarningAsError=true (with 6 warning linters disabled
+    in Solution/Horizons.lean and 7 in Solution/ModularQEC.lean, including linter.deprecated and
+    linter.unreachableTactic), and only Lean's three standard axioms ([propext, Quot.sound,
+    Classical.choice]). Explicit scope boundaries: (1) Theorem 1.1(1) and Theorem 1.2(3) assume
+    strictly positive eigenvalues of sigma, while Theorem 1.1(2) proves bipartite subadditivity
+    for all bipartite density matrices including rank-deficient marginals, and Theorem 1.2(1)-(2)
+    hold on arbitrary Hermitian matrices via Mathlib's totalized Real.log (log 0 = 0, log(-x) =
+    log|x|); (2) only Theorem 1.1(1) -> Theorem 1.2(3) is formally linked across theorems in Lean,
+    while Parts II-III are modular scalar-calculus and graph-cut companions; (3) Theorem 2.2(2)
+    and Theorem 3.3(1) evaluate purely graph-theoretic base-2 min-cut capacities (realized in
+    Solution by 5-vertex star witnesses with vertex := fun _ _ _ => 0, without formalized QEC
+    encoding/recovery maps), and Theorem 3.3(2) proves generalized-entropy concavity S_gen''(u_0)
+    <= 0 under eventual discrete concavity (matching 4D QFC Theta' <= 0 when theta * Theta = 0);
     (4) infinite-dimensional Type III_1 AQFT, Tomita-Takesaki modular theory, and general
-    interacting 4D QFC remain open/out of scope.
+    interacting 4D QFC remain outside the scope of this work.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -242,9 +300,8 @@ automation:
         spend_usd: "not tracked"
         hardware: "local workstation (RTX 5090 + Strix Halo) and API inference"
       prompting_notes: >-
-        Multi-stage human-guided theorem-proving loop with Python numerical checks, minimal
-        BFS transitive-closure extraction, and zero-warning compilation under
-        -DwarningAsError=true.
+        Multi-stage human-guided theorem-proving loop with Python numerical cross-checks,
+        dependency pruning, and zero-warning compilation under -DwarningAsError=true.
     - method: "manual"
       models: []
       framework: "n/a"
@@ -260,7 +317,8 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     All 8 public theorems in Solution.lean were machine-checked by the Lean 4 kernel
-    (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true,
+    (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true with
+    6 warning linters disabled in Solution/Horizons.lean and 7 in Solution/ModularQEC.lean,
     standard axioms only).
 
 fidelity:
@@ -268,68 +326,34 @@ fidelity:
     All 8 theorems are formulated directly in Mathlib using finite-dimensional complex Hermitian
     matrices (Matrix n n Complex), spectral eigenvalues (Matrix.IsHermitian.eigenvalues),
     single-variable real calculus (HasDerivAt, Filter.Tendsto), and finite-graph min-cuts
-    (TensorNetwork). Theorem 2.1 states Klein's inequality under strictly positive eigenvalues of
-    sigma and proves bipartite subadditivity for all bipartite density matrices (including rank-deficient marginals);
-    Theorem 1.2 uses a phenomenological discrete surrogate; Theorem 2.2 formalizes the exact 4D
-    semiclassical Raychaudhuri identity via HasDerivAt along a smooth null congruence rather than
-    full 4D Lorentzian differential geometry; Theorem 2.4 Part 1 computes graph-theoretic base-2
-    min-cut edge capacities with zero uncontracted bulk vertex tensors, and Part 2 proves
-    generalized-entropy concavity S_gen''(u_0) <= 0.
+    (TensorNetwork). Theorem 1.1(1) and Theorem 1.2(3) assume strictly positive eigenvalues of
+    sigma while Theorem 1.1(2) holds for arbitrary rank-deficient marginals and Theorem 1.2(1)-(2)
+    use Mathlib's totalized Real.log; Theorems 2.1(2) and 2.3 are formulated on scalar binEntropy
+    functions rather than 2x2 Matrix instantiations of Part I; Theorem 2.2(2) and Theorem 3.3(1)
+    evaluate purely graph-theoretic base-2 edge-capacity min-cuts (witnessed with vertex := fun _ _ _ => 0)
+    without formalizing QEC encoding/recovery channels; Theorem 3.1 formalizes the 4D semiclassical
+    Raychaudhuri identity via single-point HasDerivAt along a twist-free null congruence; and
+    Theorem 3.3(2) proves generalized-entropy concavity S_gen''(u_0) <= 0 under eventual discrete
+    concavity.
 
 review:
   status: "self-assessed"
   notes: >-
     Self-assessed by the author via (1) manual review of all 8 Lean theorem statements,
     definitions, and hypotheses against the companion manuscript, (2) mechanical Lean 4 kernel
-    compilation under -DwarningAsError=true and #print axioms verification, and (3) local
-    automated LLM-assisted science_checker preflight and audit passes on the manuscript and
-    metadata. No independent human peer refereeing has occurred.
+    compilation under -DwarningAsError=true (with 6 warning linters disabled in Solution/Horizons.lean
+    and 7 in Solution/ModularQEC.lean) and #print axioms verification (8 deliberate theorem-body
+    sorry placeholders in Challenge.lean, 0 sorry in Solution.lean), and (3) local author-run
+    automated self-audit passes on the manuscript and metadata (earlier git commit messages
+    mentioning 'Palomar Red-Team' refer strictly to these local self-audits, not any official
+    Palomar Registry review). Informal proof sketches, literature comparisons, and remarks were
+    author-reviewed and are not Lean-kernel-checked. No independent human peer refereeing has
+    occurred.
 
 alignment:
   namespace: "QTH"
   statements:
-    - source: "Theorem 1.1 — Discrete generalized entropy concavity, GSL equivalence, and 3-qubit von Neumann SSA witness"
-      lean: "QTH.discrete_qfc_gsl_and_ssa_witness"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        Proves: (1) for every DiscreteHorizon H, DiscreteQFC H <-> forall k, secondDiff (genEntropy H) k <= 0;
-        (2) under DiscreteQFC H, existence of L >= 0 with Tendsto (quantumExpansion H) atTop (nhds L)
-        iff forall k, genEntropy H k <= genEntropy H (k + 1); (3) existence of a normalized 3-qubit
-        state psi with 0 < vnEntropy (rhoB psi) and strict strong subadditivity
-        S(ABC) + S(B) < S(AB) + S(BC).
-    - source: "Theorem 1.2 — Discrete Raychaudhuri + QFC implies discrete QNEC and classical NEC violation witness"
-      lean: "QTH.discrete_raychaudhuri_qnec_and_nec_violation"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        Proves: (1) for any DiscreteHorizon H and sequences alpha, theta, T_vv obeying DiscreteQFC H
-        and secondDiff H.A k = -alpha k * (theta k)^2 - 8 pi H.G_N T_vv k, T_vv k >=
-        secondDiff H.S_out k / (2 pi) - alpha k * (theta k)^2 / (8 pi H.G_N) for all k;
-        (2) existence of a non-vacuous witness with alpha k >= 0, H.S_out k >= 0 obeying Raychaudhuri,
-        DiscreteQFC, strict QNEC, and strict classical NEC violation T_vv k < 0 for all k.
-    - source: "Theorem 1.3 — Discrete species bound from QFC and exact threshold sharpness witness"
-      lean: "QTH.discrete_qfc_species_bound_and_sharpness"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        Proves: (1) for any DiscreteHorizon H and N_sp : Nat, A_0, l_UV, s_0 > 0 with H.A 0 = A_0,
-        H.S_out 0 = 0, quantumExpansion H 0 <= 0, DiscreteQFC H, and exists K with
-        N_sp * s_0 * (A_0 / l_UV^2) <= H.S_out K, we have N_sp <= l_UV^2 / (4 H.G_N s_0);
-        (2) for all N_sp >= 1 and G_N, A_0, s_0 > 0, there exist H and l_UV > 0 attaining exact
-        equality N_sp * s_0 * (A_0 / l_UV^2) = H.S_out 1 and N_sp = l_UV^2 / (4 G_N s_0).
-    - source: "Theorem 1.4 — Layered horizon tensor-network focusing, isometric saturation, and qubit ringdown"
-      lean: "QTH.layered_tn_focusing_and_ringdown"
-      module: "Challenge"
-      status: "proved"
-      note: >-
-        Proves: (1) for any LayeredHorizonTN TN whose cut-edge second difference and bulk entropy
-        satisfy (Delta^2 cutEdges k) * log chi + 4 G_N * secondDiff S_bulk k <= 0 for all k,
-        DiscreteQFC TN.toHorizon holds; (2) on isometric layers preserving cutEdges and S_bulk
-        across k, k+1, k+2, quantumExpansion vanishes and saturates QFC; (3) existence of a qubit
-        (chi = 2) ringdown LayeredHorizonTN obeying DiscreteQFC globally with strict focusing
-        quantumExpansion 1 < quantumExpansion 0 and exact equilibrium saturation for all k >= 2.
-    - source: "Theorem 2.1 — General finite-dimensional Klein's inequality and rank-unrestricted bipartite subadditivity"
+    - source: "Theorem 1.1 — Finite-dimensional Klein's inequality (full-rank sigma) and rank-unrestricted bipartite subadditivity"
       lean: "QTH.klein_inequality_and_bipartite_subadditivity"
       module: "Challenge"
       status: "proved"
@@ -339,44 +363,90 @@ alignment:
         qRelEntropy rho sigma = 0 <-> rho = sigma; (2) for any finite types m, n and any bipartite
         density matrix rho on m x n (including rank-deficient marginals),
         vnEntropy rho <= vnEntropy (partialTraceB rho) + vnEntropy (partialTraceA rho).
-    - source: "Theorem 2.2 — Continuum 4D HasDerivAt quantum Raychaudhuri, Casimir bounce, and auxiliary algebraic equivalences"
-      lean: "QTH.continuum_raychaudhuri_casimir_and_species_bound"
+    - source: "Theorem 1.2 — Master modular relative-entropy decomposition and iso-entropic collapse"
+      lean: "QTH.modular_relative_entropy_decomposition"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Proves: (1) for any finite type n and Hermitian sigma (via Mathlib totalized Real.log),
+        modEnergy sigma sigma = vnEntropy sigma; (2) for any finite type n and Hermitian rho, sigma
+        (via Mathlib totalized Real.log), qRelEntropy rho sigma = (modEnergy rho sigma -
+        modEnergy sigma sigma) - (vnEntropy rho - vnEntropy sigma); (3) for density matrices rho,
+        sigma with strictly positive sigma eigenvalues (invoking Theorem 1.1(1)), Delta S <= Delta K
+        with equality iff rho = sigma, and vnEntropy rho = vnEntropy sigma implies qRelEntropy rho
+        sigma = modEnergy rho sigma - modEnergy sigma sigma.
+    - source: "Theorem 2.1 — Local First Law of Entanglement and first-order blindness of relative entropy"
+      lean: "QTH.first_law_and_law3_blindness_witness"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Proves: (1) for any S, K : R -> R with HasDerivAt S S' 0 and HasDerivAt K K' 0 obeying
+        S(s) - S(0) <= K(s) - K(0) eventually on nhds 0, S' = K' and HasDerivAt (fun s => (K s - K 0)
+        - (S s - S 0)) 0 0; (2) explicit scalar mixed-qubit witness modeling sigma = diag(1/3, 2/3)
+        with S'(0) = K'(0) = log 2 > 0, D'(0) = 0, HasDerivAt D (D' s) s for all s in (-1/3, 2/3),
+        HasDerivAt D' (9/2) 0 (certifying D''(0) = 9/2), and D(s) > 0 for all s in (-1/3, 2/3) \ {0}.
+    - source: "Theorem 2.2 — Linear rewriting of Law 2 and five-vertex graph min-cut noise threshold"
+      lean: "QTH.law2_noisy_qec_equivalence_and_tn_threshold"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Proves: (1) for any G_N > 0 and real variations delta A, delta S, delta K, delta D obeying
+        delta D = delta K - delta S, (delta A/(4 G_N) + delta S = 0) <-> (delta A/(4 G_N) = delta D -
+        delta K), and delta K = delta S with delta S != 0 implies delta D = 0 and (delta A/(4 G_N) +
+        delta S = 0 -> delta A != 0); (2) existence of N : TensorNetwork (Fin 5) (Fin 4) (fun _ => 2)
+        with Function.Injective N.bdry and rtMinCutArea N {0, 1} = 2 bits such that for all k : Nat
+        and p : R, 0 < rtMinCutArea N {0, 1} - k * (binEntropy p / Real.log 2) <-> k * binEntropy p
+        < 2 * Real.log 2, surviving for k = 1 on all p in (0, 1) and failing for k = 3 at p = 1/2
+        (realized in Solution by a 5-vertex star witness with vertex := fun _ _ _ => 0).
+    - source: "Theorem 2.3 — Depolarizing-channel scalar monotonicity and certified rational brackets"
+      lean: "QTH.state_class_depolarizing_benchmark_table"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Proves for all p in (0, 1) that 0 < Real.log 2 - binEntropy (p / 2) < Real.log 2 and that
+        p -> Real.log 2 - binEntropy (p / 2) is strictly decreasing on (0, 1), plus certified rational
+        brackets for Real.log 2 in (0.6931, 0.6932) and Real.log 2 - binEntropy (p / 2) at p = 1/5
+        in (0.366, 0.369), p = 1/2 in (0.130, 0.132), and p = 4/5 in (0.016, 0.022).
+    - source: "Theorem 3.1 — Continuum 4D HasDerivAt quantum Raychaudhuri identity and Casimir Ermakov-Pinney bounce"
+      lean: "QTH.continuum_raychaudhuri_and_casimir_bounce"
       module: "Challenge"
       status: "proved"
       note: >-
         Proves: (1) exact 4D quantum Raychaudhuri HasDerivAt identity for theta(u) + 4 G S_d(u)/A(u)
-        at U given G > 0, A(U) = A_val > 0, HasDerivAt hypotheses, and classical Raychaudhuri;
-        (2) for E > 0, C > 0, U_b : R, the Casimir Ermakov-Pinney bounce A(U) = 2E(U - U_b)^2 + C/(4E)
-        stays strictly positive, L = sqrt A satisfies HasDerivAt and conserves E, and the induced
-        null stress-energy T_kk < 0 for all G > 0, U : R; (3) three auxiliary real-algebra
-        positive-factor equivalences for S' != 0, A > 0, and beta != 0, 1 < x.
-    - source: "Theorem 2.3 — Two-sided 4D Schwarzschild Page-curve sandwich, exact Page time, and certified greybody kappa table"
+        at U given G > 0, A(U) = A_val > 0, theta(U) = A'/A_val, S_d(U) = S', HasDerivAt hypotheses
+        for A, theta, S_d at U, and classical Raychaudhuri theta' = -(A'/A_val)^2/2 - sigma_val^2 -
+        8 pi G T_kk; (2) for E, C > 0 and U_b : R, the Casimir Ermakov-Pinney bounce
+        A(U) = 2E(U - U_b)^2 + C/(4E) stays strictly positive for all U, L = sqrt A satisfies
+        HasDerivAt and conserves E, theta(U) = 4E(U - U_b)/A(U) satisfies HasDerivAt theta
+        (4E/A(U) - theta(U)^2) U, and T_kk < 0 for all G > 0 and U : R.
+    - source: "Theorem 3.2 — Two-sided 4D Schwarzschild Page-curve sandwich, exact Page time, and certified greybody kappa table"
       lean: "QTH.page_curve_sandwich_and_greybody_table"
       module: "Challenge"
       status: "proved"
       note: >-
-        Proves: (1) for all kappa > 0, tPageFrac kappa in (0, 1), balances
-        kappa * (1 - (1 - tau)^(2/3)) = (1 - tau)^(2/3), and is strictly decreasing in kappa;
-        (2) for S_BH0 > 0, kappa > 0, 0 <= delta < pageCurve S_BH0 kappa (tPageFrac kappa), and any
-        S_rad sandwiched between max 0 (P tau - delta) and P tau on [0, 1], S_rad 0 = S_rad 1 = 0,
-        S_rad 0 < S_rad (tPageFrac kappa), S_rad 1 < S_rad (tPageFrac kappa), and every global
-        maximizer tau_star in [0, 1] satisfies pageCurve S_BH0 kappa (tPageFrac kappa) - delta <=
-        pageCurve S_BH0 kappa tau_star; (3) certified rational interval bounds for tPageFrac kappa
-        at kappa in {1, 4/3, 135/100, 1484/1000, 3/2, 1623/1000}.
-    - source: "Theorem 2.4 — Graph-theoretic TensorNetwork min-cut Page turnover and generalized-entropy concavity limit"
+        Proves: (1) for all kappa > 0, tPageFrac kappa in (0, 1), balances kappa*(1-(1-tau)^(2/3)) =
+        (1-tau)^(2/3), and is strictly decreasing in kappa; (2) for S_BH0 > 0, kappa > 0,
+        0 <= delta < pageCurve S_BH0 kappa (tPageFrac kappa), and any S_rad obeying
+        max 0 (P(tau) - delta) <= S_rad(tau) <= P(tau) on [0, 1], S_rad(0) = S_rad(1) = 0,
+        S_rad(0), S_rad(1) < S_rad(tPageFrac kappa), and P(tau_star) >= P(tPageFrac kappa) - delta
+        for every maximizer tau_star in [0, 1]; (3) certified rational interval bounds for
+        tPageFrac kappa across kappa in {1, 4/3, 1.35, 1.484, 3/2, 1.623}.
+    - source: "Theorem 3.3 — Graph-theoretic TensorNetwork min-cut Page turnover and generalized-entropy concavity limit"
       lean: "QTH.tn_dynamical_page_turnover_and_continuum_limit"
       module: "Challenge"
       status: "proved"
       note: >-
-        Proves: (1) existence of an explicit evaporating family TN : Nat -> TensorNetwork (Fin 5) (Fin 4) (fun _ => 2)
-        (with zero uncontracted bulk vertex tensors) with injective boundary maps whose base-2
-        graph-theoretic RT min-cut edge capacity S_TN(k) = rtMinCutArea (TN k) {0, 1}
-        satisfies strict Page-curve turnover S_TN 0 < S_TN 2 and S_TN 4 < S_TN 2 plus discrete concavity
-        secondDiff S_TN k <= 0 on the evaporation window k <= 2; (2) for G_N > 0, u_0 : R, and
-        twice-differentiable A, S_out : R -> R, the rescaled discrete generalized entropy second
-        difference converges (Filter.Tendsto as h -> 0+) to S_gen''(u_0) = A'' / (4 G_N) + S'', so
-        eventual discrete concavity for sufficiently small h > 0 implies continuum concavity
-        A'' / (4 G_N) + S'' <= 0 (matching 4D QFC Theta' <= 0 when theta * Theta = 0).
+        Proves: (1) existence of a family TN : Nat -> TensorNetwork (Fin 5) (Fin 4) (fun _ => 2)
+        with injective boundary maps (forall k, Function.Injective (TN k).bdry) whose base-2
+        graph-theoretic RT min-cut capacity on {0, 1} satisfies strict Page turnover S_TN(0) <
+        S_TN(2) and S_TN(4) < S_TN(2) plus secondDiff S_TN k <= 0 for all k <= 2 (realized in
+        Solution by a 5-vertex star-graph witness with vertex := fun _ _ _ => 0 and bit profile
+        (0, 2, 4, 2, 0)); (2) for any G_N > 0, u_0 : R, everywhere-differentiable A, S_out : R -> R
+        with derivatives A_d, S_d differentiable at u_0 (HasDerivAt A_d A'' u_0, HasDerivAt S_d S''
+        u_0), and S_gen(u) = A(u)/(4 G_N) + S_out(u), Filter.Tendsto convergence of
+        (S_gen(u_0 + 2h) - 2 S_gen(u_0 + h) + S_gen(u_0))/h^2 as h -> 0+ to A''/(4 G_N) + S'', and
+        if S_gen(u_0 + 2h) - 2 S_gen(u_0 + h) + S_gen(u_0) <= 0 eventually as h -> 0+, then
+        A''/(4 G_N) + S'' <= 0 (matching 4D QFC Theta' <= 0 when theta * Theta = 0).
 
 acknowledgements: >-
   Built with Lean 4 (v4.35.0-rc2) and Mathlib. Author contact: Edwin Jongsma

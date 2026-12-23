@@ -1,100 +1,14 @@
 module
 
 public import Solution.Defs
-
-import Solution.Part1
-import Solution.Part2
+import Solution.Horizons
+import Solution.ModularQEC
 
 @[expose] public section
 
-/-!
-# Self-Contained Solution: Quantum Tensor Horizons (QTH)
-
-Author: Edwin Jongsma
-
-Proves all 8 public theorems under `namespace QTH` with zero `sorry`, zero `admit`,
-zero `native_decide`, zero warnings under `-DwarningAsError=true`, and only Lean's three
-standard axioms (`[propext, Quot.sound, Classical.choice]`). All internal proof helpers live
-in privately imported `Solution.Part1` and `Solution.Part2` submodules, and every public
-definition and theorem statement matches `Challenge.lean` character-for-character.
--/
-
 namespace QTH
 
-/-- **Theorem 1.1 (Discrete Generalized Entropy, GSL Equivalence & 3-Party von Neumann SSA Witness)** -/
-theorem discrete_qfc_gsl_and_ssa_witness :
-    (∀ H : DiscreteHorizon,
-      DiscreteQFC H ↔ (∀ k, secondDiff (genEntropy H) k ≤ 0)) ∧
-    (∀ H : DiscreteHorizon,
-      DiscreteQFC H →
-        ((∃ L : ℝ, 0 ≤ L ∧ Filter.Tendsto (quantumExpansion H) Filter.atTop (nhds L)) ↔
-         (∀ k, genEntropy H k ≤ genEntropy H (k + 1)))) ∧
-    (∃ ψ : Fin 2 → Fin 2 → Fin 2 → ℂ,
-      (∑ a : Fin 2, ∑ b : Fin 2, ∑ c : Fin 2, ‖ψ a b c‖ ^ 2 = 1) ∧
-      0 < vnEntropy (rhoB ψ) (rhoB_isHermitian ψ) ∧
-      vnEntropy (rhoABC ψ) (rhoABC_isHermitian ψ) + vnEntropy (rhoB ψ) (rhoB_isHermitian ψ) <
-        vnEntropy (rhoAB ψ) (rhoAB_isHermitian ψ) + vnEntropy (rhoBC ψ) (rhoBC_isHermitian ψ)) :=
-  qth_p1_target_1
-
-/-- **Theorem 1.2 (Discrete Raychaudhuri + QFC ⟹ Discrete QNEC & Classical NEC Violation Witness)** -/
-theorem discrete_raychaudhuri_qnec_and_nec_violation :
-    (∀ (H : DiscreteHorizon) (α θ T_vv : ℕ → ℝ),
-      DiscreteQFC H →
-      (∀ k, secondDiff H.A k = -α k * (θ k) ^ 2 - 8 * Real.pi * H.G_N * T_vv k) →
-      ∀ k, T_vv k ≥
-        secondDiff H.S_out k / (2 * Real.pi) - α k * (θ k) ^ 2 / (8 * Real.pi * H.G_N)) ∧
-    (∃ (H : DiscreteHorizon) (α θ T_vv : ℕ → ℝ),
-      (∀ k, 0 ≤ α k) ∧
-      (∀ k, 0 ≤ H.S_out k) ∧
-      (∀ k, secondDiff H.A k = -α k * (θ k) ^ 2 - 8 * Real.pi * H.G_N * T_vv k) ∧
-      DiscreteQFC H ∧
-      (∀ k, T_vv k < 0) ∧
-      (∀ k, T_vv k >
-        secondDiff H.S_out k / (2 * Real.pi) - α k * (θ k) ^ 2 / (8 * Real.pi * H.G_N))) :=
-  qth_p1_target_2
-
-/-- **Theorem 1.3 (Discrete Species Bound from QFC & Exact Sharpness Witness)** -/
-theorem discrete_qfc_species_bound_and_sharpness :
-    (∀ (H : DiscreteHorizon) (N_sp : ℕ) (A_0 l_UV s_0 : ℝ),
-      0 < A_0 → 0 < l_UV → 0 < s_0 →
-      H.A 0 = A_0 → H.S_out 0 = 0 →
-      quantumExpansion H 0 ≤ 0 →
-      DiscreteQFC H →
-      (∃ K : ℕ, (N_sp : ℝ) * s_0 * (A_0 / l_UV ^ 2) ≤ H.S_out K) →
-      (N_sp : ℝ) ≤ l_UV ^ 2 / (4 * H.G_N * s_0)) ∧
-    (∀ (N_sp : ℕ) (G_N A_0 s_0 : ℝ),
-      1 ≤ N_sp → 0 < G_N → 0 < A_0 → 0 < s_0 →
-      ∃ (H : DiscreteHorizon) (l_UV : ℝ),
-        H.G_N = G_N ∧ 0 < l_UV ∧
-        H.A 0 = A_0 ∧ H.S_out 0 = 0 ∧
-        quantumExpansion H 0 ≤ 0 ∧ DiscreteQFC H ∧
-        (N_sp : ℝ) * s_0 * (A_0 / l_UV ^ 2) = H.S_out 1 ∧
-        (N_sp : ℝ) = l_UV ^ 2 / (4 * G_N * s_0)) :=
-  qth_p1_target_3
-
-/-- **Theorem 1.4 (Layered Horizon Tensor-Network QFC, Isometric Saturation & Qubit Ringdown)** -/
-theorem layered_tn_focusing_and_ringdown :
-    (∀ (TN : LayeredHorizonTN),
-      (∀ k, ((TN.cutEdges (k + 2) : ℝ) - 2 * (TN.cutEdges (k + 1) : ℝ) + (TN.cutEdges k : ℝ)) *
-            Real.log (TN.χ : ℝ) + 4 * TN.G_N * secondDiff TN.S_bulk k ≤ 0) →
-      DiscreteQFC TN.toHorizon) ∧
-    (∀ (TN : LayeredHorizonTN) (k : ℕ),
-      TN.cutEdges (k + 1) = TN.cutEdges k →
-      TN.cutEdges (k + 2) = TN.cutEdges (k + 1) →
-      TN.S_bulk (k + 1) = TN.S_bulk k →
-      TN.S_bulk (k + 2) = TN.S_bulk (k + 1) →
-      quantumExpansion TN.toHorizon (k + 1) = quantumExpansion TN.toHorizon k ∧
-      quantumExpansion TN.toHorizon k = 0) ∧
-    (∃ (TN : LayeredHorizonTN),
-      TN.χ = 2 ∧
-      DiscreteQFC TN.toHorizon ∧
-      quantumExpansion TN.toHorizon 1 < quantumExpansion TN.toHorizon 0 ∧
-      (∀ k, 2 ≤ k →
-        quantumExpansion TN.toHorizon (k + 1) = quantumExpansion TN.toHorizon k ∧
-        quantumExpansion TN.toHorizon k = 0)) :=
-  qth_p1_target_4
-
-/-- **Theorem 2.1 (General Finite-Dimensional Klein's Inequality & Rank-Unrestricted Bipartite Subadditivity)** -/
+/-- **Theorem 1.1 (General Finite-Dimensional Klein's Inequality & Rank-Unrestricted Bipartite Subadditivity)** -/
 theorem klein_inequality_and_bipartite_subadditivity :
     (∀ (n : Type) [Fintype n] [DecidableEq n]
       (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
@@ -108,15 +22,85 @@ theorem klein_inequality_and_bipartite_subadditivity :
       (hB : (partialTraceA ρ).IsHermitian),
       IsDensityMatrix ρ →
       vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) :=
-  qth_p2_target_5
+  qth_thm_1_1
 
-/-- **Theorem 2.2 (Continuum 4D HasDerivAt Quantum Raychaudhuri, Casimir Bounce & Species Bound)** -/
-theorem continuum_raychaudhuri_casimir_and_species_bound :
+/-- **Theorem 1.2 (Master Modular Relative-Entropy Decomposition & Iso-Entropic Collapse)** -/
+theorem modular_relative_entropy_decomposition :
+    (∀ (n : Type) [Fintype n] [DecidableEq n] (σ : Matrix n n ℂ) (hσ : σ.IsHermitian),
+      modEnergy σ σ hσ hσ = vnEntropy σ hσ) ∧
+    (∀ (n : Type) [Fintype n] [DecidableEq n]
+      (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
+      qRelEntropy ρ σ hρ hσ =
+        (modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) - (vnEntropy ρ hρ - vnEntropy σ hσ)) ∧
+    (∀ (n : Type) [Fintype n] [DecidableEq n]
+      (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
+      IsDensityMatrix ρ → IsDensityMatrix σ →
+      (∀ j, 0 < hσ.eigenvalues j) →
+      (vnEntropy ρ hρ - vnEntropy σ hσ ≤ modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) ∧
+      ((vnEntropy ρ hρ - vnEntropy σ hσ = modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) ↔ ρ = σ) ∧
+      (vnEntropy ρ hρ = vnEntropy σ hσ →
+        qRelEntropy ρ σ hρ hσ = modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ)) :=
+  qth_thm_1_2
+
+/-- **Theorem 2.1 (First Law of Entanglement & First-Order Blindness — BCHM 2013; Witness with `D''(0) = 9/2`)** -/
+theorem first_law_and_law3_blindness_witness :
+    (∀ (S K : ℝ → ℝ) (S' K' : ℝ),
+      HasDerivAt S S' 0 → HasDerivAt K K' 0 →
+      (∀ᶠ s in nhds 0, S s - S 0 ≤ K s - K 0) →
+      S' = K' ∧ HasDerivAt (fun s => (K s - K 0) - (S s - S 0)) 0 0) ∧
+    (let S : ℝ → ℝ := fun s => binEntropy (1 / 3 + s)
+     let K : ℝ → ℝ := fun s => -((1 / 3 + s) * Real.log (1 / 3) + (2 / 3 - s) * Real.log (2 / 3))
+     let D : ℝ → ℝ := fun s => (K s - K 0) - (S s - S 0)
+     let D' : ℝ → ℝ := fun s => Real.log ((1 / 3 + s) / (1 / 3)) - Real.log ((2 / 3 - s) / (2 / 3))
+     HasDerivAt S (Real.log 2) 0 ∧
+     HasDerivAt K (Real.log 2) 0 ∧
+     HasDerivAt D 0 0 ∧
+     0 < Real.log 2 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → HasDerivAt D (D' s) s) ∧
+     HasDerivAt D' (9 / 2) 0 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → s ≠ 0 → 0 < D s)) :=
+  qth_thm_2_1
+
+/-- **Theorem 2.2 (Law 2 ↔ Noisy Holographic QEC Capacity Equivalence & Tensor-Network Threshold)** -/
+theorem law2_noisy_qec_equivalence_and_tn_threshold :
+    (∀ (G_N δA δS δK δD : ℝ), 0 < G_N → δD = δK - δS →
+      ((δA / (4 * G_N) + δS = 0) ↔ (δA / (4 * G_N) = δD - δK)) ∧
+      (δK = δS → δS ≠ 0 →
+        δD = 0 ∧ (δA / (4 * G_N) + δS = 0 → δA ≠ 0))) ∧
+    (∃ N : TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
+      Function.Injective N.bdry ∧
+      rtMinCutArea N ({0, 1} : Finset (Fin 4)) = 2 ∧
+      (∀ (k : ℕ) (p : ℝ),
+        0 < rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (k : ℝ) * (binEntropy p / Real.log 2) ↔
+        (k : ℝ) * binEntropy p < 2 * Real.log 2) ∧
+      (∀ p : ℝ, 0 < p → p < 1 →
+        0 < rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (1 : ℝ) * (binEntropy p / Real.log 2)) ∧
+      rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (3 : ℝ) * (binEntropy (1 / 2) / Real.log 2) < 0) :=
+  qth_thm_2_2
+
+/-- **Theorem 2.3 (Certified Depolarizing-Channel Monotonicity & State-Class Benchmark Table)** -/
+theorem state_class_depolarizing_benchmark_table :
+    (∀ p : ℝ, 0 < p → p < 1 →
+      0 < Real.log 2 - binEntropy (p / 2) ∧
+      Real.log 2 - binEntropy (p / 2) < Real.log 2) ∧
+    (∀ p₁ p₂ : ℝ, 0 < p₁ → p₁ < p₂ → p₂ < 1 →
+      Real.log 2 - binEntropy (p₂ / 2) < Real.log 2 - binEntropy (p₁ / 2)) ∧
+    ((6931 / 10000 : ℝ) < Real.log 2 ∧ Real.log 2 < 6932 / 10000 ∧
+     (130 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 4) ∧
+       Real.log 2 - binEntropy (1 / 4) < 132 / 1000 ∧
+     (366 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 10) ∧
+       Real.log 2 - binEntropy (1 / 10) < 369 / 1000 ∧
+     (16 / 1000 : ℝ) < Real.log 2 - binEntropy (2 / 5) ∧
+       Real.log 2 - binEntropy (2 / 5) < 22 / 1000) :=
+  qth_thm_2_3
+
+/-- **Theorem 3.1 (Continuum 4D HasDerivAt Quantum Raychaudhuri Identity & Casimir Ermakov–Pinney Bounce — BFLW 2016)** -/
+theorem continuum_raychaudhuri_and_casimir_bounce :
     (∀ (G U A_val A' θ' σ_val T_kk S' S'' : ℝ)
       (A θ S_d : ℝ → ℝ),
       0 < G → 0 < A_val → A U = A_val →
       HasDerivAt A A' U →
-      (∀ u, θ u = (if u = U then A' / A_val else θ u)) →
+      θ U = A' / A_val →
       HasDerivAt θ θ' U →
       HasDerivAt S_d S'' U →
       S_d U = S' →
@@ -127,20 +111,17 @@ theorem continuum_raychaudhuri_casimir_and_species_bound :
     (∀ (E C U_b : ℝ), 0 < E → 0 < C →
       let A : ℝ → ℝ := fun U => 2 * E * (U - U_b) ^ 2 + C / (4 * E)
       let L : ℝ → ℝ := fun U => Real.sqrt (A U)
+      let θ : ℝ → ℝ := fun U => 4 * E * (U - U_b) / A U
       (∀ U, 0 < A U) ∧
       (∀ U, HasDerivAt L (2 * E * (U - U_b) / L U) U) ∧
       (∀ U, (1 / 2 : ℝ) * (2 * E * (U - U_b) / L U) ^ 2 + C / (4 * (L U) ^ 2) = E) ∧
+      (∀ U, HasDerivAt θ (4 * E / A U - (θ U) ^ 2) U) ∧
       (∀ (G U : ℝ), 0 < G →
         -(1 / (8 * Real.pi * G)) *
-          ((4 * E / A U - (4 * E * (U - U_b) / A U) ^ 2) +
-           (4 * E * (U - U_b) / A U) ^ 2 / 2) < 0)) ∧
-    ((∀ (A₀ G N_c S' : ℝ), S' ≠ 0 →
-        (A₀ ≥ 2 * G * N_c ↔ (A₀ - 2 * G * N_c) * S' ^ 2 ≥ 0)) ∧
-     (∀ (A ε G c : ℝ), 0 < A → (3 * A * ε ^ 2 ≥ G * c * A ↔ 3 * ε ^ 2 ≥ G * c)) ∧
-     (∀ (β x : ℝ), β ≠ 0 → 1 < x → 0 < 2 * β ^ 2 * x * (x - 1))) :=
-  qth_p2_target_6
+          ((4 * E / A U - (θ U) ^ 2) + (θ U) ^ 2 / 2) < 0)) :=
+  qth_thm_3_1
 
-/-- **Theorem 2.3 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
+/-- **Theorem 3.2 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
 theorem page_curve_sandwich_and_greybody_table :
     (∀ κ : ℝ, 0 < κ →
       0 < tPageFrac κ ∧ tPageFrac κ < 1 ∧
@@ -161,9 +142,9 @@ theorem page_curve_sandwich_and_greybody_table :
      (537 / 1000 : ℝ) < tPageFrac (1484 / 1000) ∧ tPageFrac (1484 / 1000) < 539 / 1000 ∧
      (534 / 1000 : ℝ) < tPageFrac (3 / 2) ∧ tPageFrac (3 / 2) < 536 / 1000 ∧
      (512 / 1000 : ℝ) < tPageFrac (1623 / 1000) ∧ tPageFrac (1623 / 1000) < 514 / 1000) :=
-  qth_p2_target_7
+  qth_thm_3_2
 
-/-- **Theorem 2.4 (Graph-Theoretic Tensor-Network Min-Cut Page Turnover & Generalized-Entropy Concavity Limit)** -/
+/-- **Theorem 3.3 (Graph-Theoretic Tensor-Network Min-Cut Page Turnover & Generalized-Entropy Concavity Limit)** -/
 theorem tn_dynamical_page_turnover_and_continuum_limit :
     (∃ TN : ℕ → TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
       (∀ k, Function.Injective (TN k).bdry) ∧
@@ -184,6 +165,6 @@ theorem tn_dynamical_page_turnover_and_continuum_limit :
       ((∀ᶠ h in nhdsWithin 0 (Set.Ioi 0),
           S_gen (u₀ + 2 * h) - 2 * S_gen (u₀ + h) + S_gen u₀ ≤ 0) →
         A'' / (4 * G_N) + S'' ≤ 0)) :=
-  qth_p2_target_8
+  qth_thm_3_3
 
 end QTH

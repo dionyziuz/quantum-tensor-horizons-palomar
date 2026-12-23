@@ -4,163 +4,78 @@ public import Mathlib
 
 @[expose] public section
 
-/-!
-# Quantum Tensor Horizons (QTH): General Finite-Dimensional Quantum Entropy,
-  4D Semiclassical Raychaudhuri Focusing, Schwarzschild Page Turnover, and Dynamical Tensor Networks
-
-Author: Edwin Jongsma
-
-Standalone Lean 4 + Mathlib specification of 8 theorems organized into two parts:
-- **Part I — Discrete Horizon Foundation (Theorems 1.1–1.4):** Discrete QFC ↔ concavity of
-  generalized entropy, and (under Discrete QFC) asymptotic non-negative expansion ↔ discrete GSL,
-  plus a normalized 3-qubit von Neumann SSA witness; discrete Raychaudhuri + QFC ⟹ QNEC +
-  classical NEC-violation witness; sharp covariant species bound; layered horizon tensor-network
-  focusing & ringdown.
-- **Part II — General QIT, Continuum 4D Gravity & Dynamical Tensor Networks (Theorems 2.1–2.4):**
-  General finite-dimensional Klein's inequality & bipartite subadditivity; 4D `HasDerivAt`
-  Quantum Raychaudhuri identity, Casimir Ermakov–Pinney bounce & species-bound equivalence;
-  two-sided 4D Schwarzschild Page-curve sandwich, exact Page-time formula & certified 6-point
-  greybody κ table; direct Stage I `TensorNetwork` dynamical Page-curve turnover &
-  `Filter.Tendsto` continuum QFC limit.
--/
-
 namespace QTH
 
-/-- A discrete null-sheet / horizon cross-section sequence indexed by `k : ℕ`:
-positive Newton constant `G_N > 0`, non-negative cross-sectional area `A(k) ≥ 0`,
-and exterior matter entropy `S_out(k)`. -/
-structure DiscreteHorizon where
-  G_N : ℝ
-  hG : 0 < G_N
-  A : ℕ → ℝ
-  hA : ∀ k, 0 ≤ A k
-  S_out : ℕ → ℝ
+/-!
+# Quantum Tensor Horizons & Modular QEC (`QTH`) — Core Definitions
 
-/-- Bekenstein-Hawking generalized entropy on discrete slice `k`:
-`S_gen(k) = A(k) / (4 G_N) + S_out(k)`. -/
-noncomputable def genEntropy (H : DiscreteHorizon) (k : ℕ) : ℝ :=
-  H.A k / (4 * H.G_N) + H.S_out k
+Pure term-mode definitions shared across `Challenge.lean` and `Solution.lean`.
+Note on Mathlib totalization: `vnEntropy`, `qRelEntropy`, and `modEnergy` use Mathlib's
+totalized `Real.log` (`Real.log 0 = 0`, `Real.log (-x) = Real.log |x|`); physical QIT
+semantics apply on density matrices (`IsDensityMatrix`) with strictly positive reference
+spectrum (`∀ j, 0 < hσ.eigenvalues j`).
 
-/-- Discrete quantum expansion (forward difference of generalized entropy):
-`Θ(k) = S_gen(k + 1) - S_gen(k)`. -/
-noncomputable def quantumExpansion (H : DiscreteHorizon) (k : ℕ) : ℝ :=
-  genEntropy H (k + 1) - genEntropy H k
+Provenance summary:
+- Classical mathematical physics & standard calculus formalized in Lean 4:
+  Theorems 1.1 (Klein 1931; Araki–Lieb 1970), 1.2 (Casini 2008), 2.1(1) (Blanco–Casini–Hung–Myers 2013),
+  2.3(1) (standard qubit depolarizing monotonicity), 3.1(1) (BFLW 2016), 3.2(1) (Page 2013), and
+  3.3(2) (standard single-variable forward second-difference limit).
+- Program-specific finite witnesses, algebraic syntheses, and certified rational brackets:
+  Theorems 2.1(2), 2.2, 2.3(2), 3.1(2), 3.2(2)–(3), and 3.3(1).
+- Wider literature priority beyond the cited references is unknown and not claimed. -/
 
-/-- Discrete second forward difference `Δ² f(k) = f(k + 2) - 2 f(k + 1) + f(k)`. -/
-def secondDiff (f : ℕ → ℝ) (k : ℕ) : ℝ :=
-  f (k + 2) - 2 * f (k + 1) + f k
-
-/-- Discrete Quantum Focusing Conjecture (QFC): non-increasing quantum expansion
-`Θ(k + 1) ≤ Θ(k)` along every discrete null step. -/
-def DiscreteQFC (H : DiscreteHorizon) : Prop :=
-  ∀ k, quantumExpansion H (k + 1) ≤ quantumExpansion H k
-
-/-- A finite-dimensional complex matrix `ρ` is a density matrix if it is Hermitian,
-positive semidefinite, and has unit trace. -/
+/-- Finite-dimensional density matrix: Hermitian, positive semidefinite, unit trace. -/
 def IsDensityMatrix {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) : Prop :=
   ρ.IsHermitian ∧ (∀ v : n → ℂ, 0 ≤ (dotProduct (star v) (ρ.mulVec v)).re) ∧ ρ.trace = 1
 
-/-- Exact finite-dimensional von Neumann entropy (in nats) of a Hermitian matrix `ρ`
-via its Mathlib spectral eigenvalues: `-∑ i, λ_i * log λ_i`. -/
+/-- Exact finite-dimensional von Neumann entropy (in nats) via Hermitian eigenvalues. -/
 noncomputable def vnEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : Matrix n n ℂ) (hρ : ρ.IsHermitian) : ℝ :=
   -∑ i, hρ.eigenvalues i * Real.log (hρ.eigenvalues i)
 
-/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` in nats, expressed directly
-in the eigenbases of `ρ` and `σ` via spectral overlaps `|⟨v_j | u_i⟩|²`. -/
+/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` (in nats) via spectral overlaps
+    (using Mathlib's totalized `Real.log`; physical QIT semantics require `σ > 0`). -/
 noncomputable def qRelEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
   ∑ i, ∑ j, hρ.eigenvalues i *
     (‖∑ k, star (hσ.eigenvectorBasis j k) * hρ.eigenvectorBasis i k‖ ^ 2) *
     (Real.log (hρ.eigenvalues i) - Real.log (hσ.eigenvalues j))
 
-/-- Partial trace over subsystem `B` (`Tr_B : Matrix (m × n) → Matrix m`). -/
+/-- Partial trace over subsystem `B` (`n`), returning the reduced density matrix on `A` (`m`). -/
 def partialTraceB {m n : Type*} [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix m m ℂ :=
-  fun i j => ∑ k : n, ρ (i, k) (j, k)
+  Matrix.of fun i i' => ∑ j : n, ρ (i, j) (i', j)
 
-/-- Partial trace over subsystem `A` (`Tr_A : Matrix (m × n) → Matrix n`). -/
+/-- Partial trace over subsystem `A` (`m`), returning the reduced density matrix on `B` (`n`). -/
 def partialTraceA {m n : Type*} [Fintype m]
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix n n ℂ :=
-  fun i j => ∑ k : m, ρ (k, i) (k, j)
+  Matrix.of fun j j' => ∑ i : m, ρ (i, j) (i, j')
 
-/-- Full 3-party density matrix `ρ_ABC = |ψ⟩⟨ψ|` for a 3-qubit horizon slice state `ψ`. -/
-def rhoABC (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ :=
-  fun i j => ψ i.1 i.2.1 i.2.2 * star (ψ j.1 j.2.1 j.2.2)
+/-- Modular Hamiltonian expectation `⟨K_σ⟩_ρ = -Tr(ρ log σ)` (in nats) via spectral overlaps
+    (using Mathlib's totalized `Real.log`; physical QIT semantics require `σ > 0`). -/
+noncomputable def modEnergy {n : Type*} [Fintype n] [DecidableEq n]
+    (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
+  -∑ i, ∑ j, hρ.eigenvalues i *
+    (‖∑ k, star (hσ.eigenvectorBasis j k) * hρ.eigenvectorBasis i k‖ ^ 2) *
+    Real.log (hσ.eigenvalues j)
 
-lemma rhoABC_isHermitian (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    (rhoABC ψ).IsHermitian := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, rhoABC, star_mul', star_star, mul_comm]
+/-- Binary Shannon / von Neumann entropy `h(p) = -p log p - (1 - p) log (1 - p)` (in nats). -/
+noncomputable def binEntropy (p : ℝ) : ℝ :=
+  -(p * Real.log p + (1 - p) * Real.log (1 - p))
 
-/-- Reduced density matrix `ρ_AB = Tr_C(|ψ⟩⟨ψ|)` on horizon slices `A ∪ B`. -/
-def rhoAB (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  fun i j => ∑ c : Fin 2, ψ i.1 i.2 c * star (ψ j.1 j.2 c)
+/-- Discrete second difference `Δ² f(k) = f(k + 2) - 2 f(k + 1) + f(k)`. -/
+def secondDiff (f : ℕ → ℝ) (k : ℕ) : ℝ :=
+  f (k + 2) - 2 * f (k + 1) + f k
 
-lemma rhoAB_isHermitian (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    (rhoAB ψ).IsHermitian := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, rhoAB, star_sum, star_mul', star_star, mul_comm]
-
-/-- Reduced density matrix `ρ_BC = Tr_A(|ψ⟩⟨ψ|)` on horizon slices `B ∪ C`. -/
-def rhoBC (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  fun i j => ∑ a : Fin 2, ψ a i.1 i.2 * star (ψ a j.1 j.2)
-
-lemma rhoBC_isHermitian (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    (rhoBC ψ).IsHermitian := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, rhoBC, star_sum, star_mul', star_star, mul_comm]
-
-/-- Reduced density matrix `ρ_B = Tr_{AC}(|ψ⟩⟨ψ|)` on middle horizon slice `B`. -/
-def rhoB (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    Matrix (Fin 2) (Fin 2) ℂ :=
-  fun i j => ∑ a : Fin 2, ∑ c : Fin 2, ψ a i c * star (ψ a j c)
-
-lemma rhoB_isHermitian (ψ : Fin 2 → Fin 2 → Fin 2 → ℂ) :
-    (rhoB ψ).IsHermitian := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, rhoB, star_sum, star_mul', star_star, mul_comm]
-
-/-- Discrete Ryu-Takayanagi / Crofton min-cut area on a layered tensor network of
-bond dimension `χ`: `A_RT(k) = cutEdges(k) * log χ`. -/
-noncomputable def rtArea (χ : ℕ) (cutEdges : ℕ → ℕ) (k : ℕ) : ℝ :=
-  (cutEdges k : ℝ) * Real.log (χ : ℝ)
-
-/-- A discrete layered causal / horizon tensor network with Newton constant `G_N > 0`,
-bond dimension `χ ≥ 2`, layer-by-layer RT min-cut edge count `cutEdges(k)`,
-and bulk entanglement entropy `S_bulk(k)`. -/
-structure LayeredHorizonTN where
-  G_N : ℝ
-  hG : 0 < G_N
-  χ : ℕ
-  hχ : 2 ≤ χ
-  cutEdges : ℕ → ℕ
-  S_bulk : ℕ → ℝ
-
-/-- Canonical discrete horizon induced by a layered tensor network via `A = A_RT` and `S_out = S_bulk`. -/
-noncomputable def LayeredHorizonTN.toHorizon (TN : LayeredHorizonTN) : DiscreteHorizon where
-  G_N := TN.G_N
-  hG := TN.hG
-  A := rtArea TN.χ TN.cutEdges
-  hA := fun k =>
-    mul_nonneg (Nat.cast_nonneg _)
-      (Real.log_nonneg (by exact_mod_cast (le_trans (by decide : 1 ≤ 2) TN.hχ)))
-  S_out := TN.S_bulk
-
-/-- Exact Page-time fraction `t_Page(κ) / t_evap = 1 - (κ / (1 + κ))^(3/2)` for 4D
-Schwarzschild evaporation with greybody entropy-production ratio `κ > 0`. -/
+/-- Exact 4D Schwarzschild Page-time fraction `t_Page(κ) = 1 - (κ / (1 + κ))^(3/2)`. -/
 noncomputable def tPageFrac (κ : ℝ) : ℝ :=
   1 - (κ / (1 + κ)) ^ ((3 : ℝ) / 2)
 
-/-- Normalized 4D Schwarzschild Page curve `P(τ)` on `τ ∈ [0, 1]` with initial
-Bekenstein-Hawking entropy `S_BH0 > 0` and greybody ratio `κ > 0`. -/
+/-- Exact 4D Schwarzschild piecewise Page curve `P(S_BH0, κ, τ)` for `τ ∈ [0, 1]`. -/
 noncomputable def pageCurve (S_BH0 κ τ : ℝ) : ℝ :=
   S_BH0 * min (κ * (1 - (1 - τ) ^ ((2 : ℝ) / 3))) ((1 - τ) ^ ((2 : ℝ) / 3))
 
-/-- Graph-theoretic 4-boundary tensor network (continuing Stage I `quantum-tensor-entropy-palomar`). -/
+/-- Graph-theoretic finite 4-boundary holographic tensor network (from Stage I `QTE`). -/
 structure TensorNetwork (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (d : Fin 4 → ℕ) where
   src : E → V
@@ -174,101 +89,28 @@ structure TensorNetwork (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [D
     (∀ s, bdry s = v → x s = x' s) →
     vertex v α x = vertex v α' x'
 
-/-- Edges crossing a bulk vertex subset `A ⊆ V`. -/
+/-- Edges crossing a vertex cut `C ⊆ V`. -/
 def tnCutEdges {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (A : Finset V) : Finset E :=
-  Finset.univ.filter (fun e => (N.src e ∈ A ∧ N.dst e ∉ A) ∨ (N.src e ∉ A ∧ N.dst e ∈ A))
+    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : Finset E :=
+  Finset.univ.filter fun e => (N.src e ∈ C ∧ N.dst e ∉ C) ∨ (N.src e ∉ C ∧ N.dst e ∈ C)
 
-/-- Product of bond dimensions across a cut `A ⊆ V`. -/
+/-- Product of bond dimensions across cut `C`. -/
 def rtCutBond {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (A : Finset V) : ℕ :=
-  ∏ e ∈ tnCutEdges N A, N.bondDim e
+    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (C : Finset V) : ℕ :=
+  ∏ e ∈ tnCutEdges N C, N.bondDim e
 
-/-- Bulk vertex subsets homologous to boundary subset `L ⊆ Fin 4`. -/
+/-- Cuts homologous to boundary region `A ⊆ Fin 4`. -/
 def homologousCuts {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : Finset (Finset V) :=
-  Finset.univ.filter (fun A => ∀ s : Fin 4, N.bdry s ∈ A ↔ s ∈ L)
+    {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (A : Finset (Fin 4)) : Finset (Finset V) :=
+  Finset.univ.filter fun C => ∀ a : Fin 4, N.bdry a ∈ C ↔ a ∈ A
 
-/-- Minimal cut RT area (in bits) over all homologous bulk cuts. -/
+/-- Ryu–Takayanagi min-cut edge capacity (in base-2 bits) over homologous cuts. -/
 noncomputable def rtMinCutArea {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)) : ℝ :=
   sInf ((homologousCuts N L : Set (Finset V)).image
     (fun A => Real.log (rtCutBond N A : ℝ) / Real.log 2))
 
-/-- **Theorem 1.1 (Discrete Generalized Entropy, GSL Equivalence & 3-Party von Neumann SSA Witness)** -/
-theorem discrete_qfc_gsl_and_ssa_witness :
-    (∀ H : DiscreteHorizon,
-      DiscreteQFC H ↔ (∀ k, secondDiff (genEntropy H) k ≤ 0)) ∧
-    (∀ H : DiscreteHorizon,
-      DiscreteQFC H →
-        ((∃ L : ℝ, 0 ≤ L ∧ Filter.Tendsto (quantumExpansion H) Filter.atTop (nhds L)) ↔
-         (∀ k, genEntropy H k ≤ genEntropy H (k + 1)))) ∧
-    (∃ ψ : Fin 2 → Fin 2 → Fin 2 → ℂ,
-      (∑ a : Fin 2, ∑ b : Fin 2, ∑ c : Fin 2, ‖ψ a b c‖ ^ 2 = 1) ∧
-      0 < vnEntropy (rhoB ψ) (rhoB_isHermitian ψ) ∧
-      vnEntropy (rhoABC ψ) (rhoABC_isHermitian ψ) + vnEntropy (rhoB ψ) (rhoB_isHermitian ψ) <
-        vnEntropy (rhoAB ψ) (rhoAB_isHermitian ψ) + vnEntropy (rhoBC ψ) (rhoBC_isHermitian ψ)) := by
-  sorry
-
-/-- **Theorem 1.2 (Discrete Raychaudhuri + QFC ⟹ Discrete QNEC & Classical NEC Violation Witness)** -/
-theorem discrete_raychaudhuri_qnec_and_nec_violation :
-    (∀ (H : DiscreteHorizon) (α θ T_vv : ℕ → ℝ),
-      DiscreteQFC H →
-      (∀ k, secondDiff H.A k = -α k * (θ k) ^ 2 - 8 * Real.pi * H.G_N * T_vv k) →
-      ∀ k, T_vv k ≥
-        secondDiff H.S_out k / (2 * Real.pi) - α k * (θ k) ^ 2 / (8 * Real.pi * H.G_N)) ∧
-    (∃ (H : DiscreteHorizon) (α θ T_vv : ℕ → ℝ),
-      (∀ k, 0 ≤ α k) ∧
-      (∀ k, 0 ≤ H.S_out k) ∧
-      (∀ k, secondDiff H.A k = -α k * (θ k) ^ 2 - 8 * Real.pi * H.G_N * T_vv k) ∧
-      DiscreteQFC H ∧
-      (∀ k, T_vv k < 0) ∧
-      (∀ k, T_vv k >
-        secondDiff H.S_out k / (2 * Real.pi) - α k * (θ k) ^ 2 / (8 * Real.pi * H.G_N))) := by
-  sorry
-
-/-- **Theorem 1.3 (Discrete Species Bound from QFC & Exact Sharpness Witness)** -/
-theorem discrete_qfc_species_bound_and_sharpness :
-    (∀ (H : DiscreteHorizon) (N_sp : ℕ) (A_0 l_UV s_0 : ℝ),
-      0 < A_0 → 0 < l_UV → 0 < s_0 →
-      H.A 0 = A_0 → H.S_out 0 = 0 →
-      quantumExpansion H 0 ≤ 0 →
-      DiscreteQFC H →
-      (∃ K : ℕ, (N_sp : ℝ) * s_0 * (A_0 / l_UV ^ 2) ≤ H.S_out K) →
-      (N_sp : ℝ) ≤ l_UV ^ 2 / (4 * H.G_N * s_0)) ∧
-    (∀ (N_sp : ℕ) (G_N A_0 s_0 : ℝ),
-      1 ≤ N_sp → 0 < G_N → 0 < A_0 → 0 < s_0 →
-      ∃ (H : DiscreteHorizon) (l_UV : ℝ),
-        H.G_N = G_N ∧ 0 < l_UV ∧
-        H.A 0 = A_0 ∧ H.S_out 0 = 0 ∧
-        quantumExpansion H 0 ≤ 0 ∧ DiscreteQFC H ∧
-        (N_sp : ℝ) * s_0 * (A_0 / l_UV ^ 2) = H.S_out 1 ∧
-        (N_sp : ℝ) = l_UV ^ 2 / (4 * G_N * s_0)) := by
-  sorry
-
-/-- **Theorem 1.4 (Layered Horizon Tensor-Network QFC, Isometric Saturation & Qubit Ringdown)** -/
-theorem layered_tn_focusing_and_ringdown :
-    (∀ (TN : LayeredHorizonTN),
-      (∀ k, ((TN.cutEdges (k + 2) : ℝ) - 2 * (TN.cutEdges (k + 1) : ℝ) + (TN.cutEdges k : ℝ)) *
-            Real.log (TN.χ : ℝ) + 4 * TN.G_N * secondDiff TN.S_bulk k ≤ 0) →
-      DiscreteQFC TN.toHorizon) ∧
-    (∀ (TN : LayeredHorizonTN) (k : ℕ),
-      TN.cutEdges (k + 1) = TN.cutEdges k →
-      TN.cutEdges (k + 2) = TN.cutEdges (k + 1) →
-      TN.S_bulk (k + 1) = TN.S_bulk k →
-      TN.S_bulk (k + 2) = TN.S_bulk (k + 1) →
-      quantumExpansion TN.toHorizon (k + 1) = quantumExpansion TN.toHorizon k ∧
-      quantumExpansion TN.toHorizon k = 0) ∧
-    (∃ (TN : LayeredHorizonTN),
-      TN.χ = 2 ∧
-      DiscreteQFC TN.toHorizon ∧
-      quantumExpansion TN.toHorizon 1 < quantumExpansion TN.toHorizon 0 ∧
-      (∀ k, 2 ≤ k →
-        quantumExpansion TN.toHorizon (k + 1) = quantumExpansion TN.toHorizon k ∧
-        quantumExpansion TN.toHorizon k = 0)) := by
-  sorry
-
-/-- **Theorem 2.1 (General Finite-Dimensional Klein's Inequality & Rank-Unrestricted Bipartite Subadditivity)** -/
+/-- **Theorem 1.1 (General Finite-Dimensional Klein's Inequality & Rank-Unrestricted Bipartite Subadditivity)** -/
 theorem klein_inequality_and_bipartite_subadditivity :
     (∀ (n : Type) [Fintype n] [DecidableEq n]
       (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
@@ -284,13 +126,85 @@ theorem klein_inequality_and_bipartite_subadditivity :
       vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) := by
   sorry
 
-/-- **Theorem 2.2 (Continuum 4D HasDerivAt Quantum Raychaudhuri, Casimir Bounce & Species Bound)** -/
-theorem continuum_raychaudhuri_casimir_and_species_bound :
+/-- **Theorem 1.2 (Master Modular Relative-Entropy Decomposition & Iso-Entropic Collapse — Casini 2008)**
+    Parts (1)–(2) hold as totalized spectral-sum identities on arbitrary Hermitian matrices;
+    Part (3) applies physical QIT semantics on density matrices with strictly positive `σ` spectrum. -/
+theorem modular_relative_entropy_decomposition :
+    (∀ (n : Type) [Fintype n] [DecidableEq n] (σ : Matrix n n ℂ) (hσ : σ.IsHermitian),
+      modEnergy σ σ hσ hσ = vnEntropy σ hσ) ∧
+    (∀ (n : Type) [Fintype n] [DecidableEq n]
+      (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
+      qRelEntropy ρ σ hρ hσ =
+        (modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) - (vnEntropy ρ hρ - vnEntropy σ hσ)) ∧
+    (∀ (n : Type) [Fintype n] [DecidableEq n]
+      (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
+      IsDensityMatrix ρ → IsDensityMatrix σ →
+      (∀ j, 0 < hσ.eigenvalues j) →
+      (vnEntropy ρ hρ - vnEntropy σ hσ ≤ modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) ∧
+      ((vnEntropy ρ hρ - vnEntropy σ hσ = modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ) ↔ ρ = σ) ∧
+      (vnEntropy ρ hρ = vnEntropy σ hσ →
+        qRelEntropy ρ σ hρ hσ = modEnergy ρ σ hρ hσ - modEnergy σ σ hσ hσ)) := by
+  sorry
+
+/-- **Theorem 2.1 (First Law of Entanglement & First-Order Blindness — BCHM 2013; Witness with `D''(0) = 9/2`)** -/
+theorem first_law_and_law3_blindness_witness :
+    (∀ (S K : ℝ → ℝ) (S' K' : ℝ),
+      HasDerivAt S S' 0 → HasDerivAt K K' 0 →
+      (∀ᶠ s in nhds 0, S s - S 0 ≤ K s - K 0) →
+      S' = K' ∧ HasDerivAt (fun s => (K s - K 0) - (S s - S 0)) 0 0) ∧
+    (let S : ℝ → ℝ := fun s => binEntropy (1 / 3 + s)
+     let K : ℝ → ℝ := fun s => -((1 / 3 + s) * Real.log (1 / 3) + (2 / 3 - s) * Real.log (2 / 3))
+     let D : ℝ → ℝ := fun s => (K s - K 0) - (S s - S 0)
+     let D' : ℝ → ℝ := fun s => Real.log ((1 / 3 + s) / (1 / 3)) - Real.log ((2 / 3 - s) / (2 / 3))
+     HasDerivAt S (Real.log 2) 0 ∧
+     HasDerivAt K (Real.log 2) 0 ∧
+     HasDerivAt D 0 0 ∧
+     0 < Real.log 2 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → HasDerivAt D (D' s) s) ∧
+     HasDerivAt D' (9 / 2) 0 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → s ≠ 0 → 0 < D s)) := by
+  sorry
+
+/-- **Theorem 2.2 (Law 2 ↔ Noisy Holographic QEC Capacity Equivalence & Tensor-Network Threshold)** -/
+theorem law2_noisy_qec_equivalence_and_tn_threshold :
+    (∀ (G_N δA δS δK δD : ℝ), 0 < G_N → δD = δK - δS →
+      ((δA / (4 * G_N) + δS = 0) ↔ (δA / (4 * G_N) = δD - δK)) ∧
+      (δK = δS → δS ≠ 0 →
+        δD = 0 ∧ (δA / (4 * G_N) + δS = 0 → δA ≠ 0))) ∧
+    (∃ N : TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
+      Function.Injective N.bdry ∧
+      rtMinCutArea N ({0, 1} : Finset (Fin 4)) = 2 ∧
+      (∀ (k : ℕ) (p : ℝ),
+        0 < rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (k : ℝ) * (binEntropy p / Real.log 2) ↔
+        (k : ℝ) * binEntropy p < 2 * Real.log 2) ∧
+      (∀ p : ℝ, 0 < p → p < 1 →
+        0 < rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (1 : ℝ) * (binEntropy p / Real.log 2)) ∧
+      rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (3 : ℝ) * (binEntropy (1 / 2) / Real.log 2) < 0) := by
+  sorry
+
+/-- **Theorem 2.3 (Certified Depolarizing-Channel Monotonicity & State-Class Benchmark Table)** -/
+theorem state_class_depolarizing_benchmark_table :
+    (∀ p : ℝ, 0 < p → p < 1 →
+      0 < Real.log 2 - binEntropy (p / 2) ∧
+      Real.log 2 - binEntropy (p / 2) < Real.log 2) ∧
+    (∀ p₁ p₂ : ℝ, 0 < p₁ → p₁ < p₂ → p₂ < 1 →
+      Real.log 2 - binEntropy (p₂ / 2) < Real.log 2 - binEntropy (p₁ / 2)) ∧
+    ((6931 / 10000 : ℝ) < Real.log 2 ∧ Real.log 2 < 6932 / 10000 ∧
+     (130 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 4) ∧
+       Real.log 2 - binEntropy (1 / 4) < 132 / 1000 ∧
+     (366 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 10) ∧
+       Real.log 2 - binEntropy (1 / 10) < 369 / 1000 ∧
+     (16 / 1000 : ℝ) < Real.log 2 - binEntropy (2 / 5) ∧
+       Real.log 2 - binEntropy (2 / 5) < 22 / 1000) := by
+  sorry
+
+/-- **Theorem 3.1 (Continuum 4D HasDerivAt Quantum Raychaudhuri Identity & Casimir Ermakov–Pinney Bounce — BFLW 2016)** -/
+theorem continuum_raychaudhuri_and_casimir_bounce :
     (∀ (G U A_val A' θ' σ_val T_kk S' S'' : ℝ)
       (A θ S_d : ℝ → ℝ),
       0 < G → 0 < A_val → A U = A_val →
       HasDerivAt A A' U →
-      (∀ u, θ u = (if u = U then A' / A_val else θ u)) →
+      θ U = A' / A_val →
       HasDerivAt θ θ' U →
       HasDerivAt S_d S'' U →
       S_d U = S' →
@@ -301,20 +215,17 @@ theorem continuum_raychaudhuri_casimir_and_species_bound :
     (∀ (E C U_b : ℝ), 0 < E → 0 < C →
       let A : ℝ → ℝ := fun U => 2 * E * (U - U_b) ^ 2 + C / (4 * E)
       let L : ℝ → ℝ := fun U => Real.sqrt (A U)
+      let θ : ℝ → ℝ := fun U => 4 * E * (U - U_b) / A U
       (∀ U, 0 < A U) ∧
       (∀ U, HasDerivAt L (2 * E * (U - U_b) / L U) U) ∧
       (∀ U, (1 / 2 : ℝ) * (2 * E * (U - U_b) / L U) ^ 2 + C / (4 * (L U) ^ 2) = E) ∧
+      (∀ U, HasDerivAt θ (4 * E / A U - (θ U) ^ 2) U) ∧
       (∀ (G U : ℝ), 0 < G →
         -(1 / (8 * Real.pi * G)) *
-          ((4 * E / A U - (4 * E * (U - U_b) / A U) ^ 2) +
-           (4 * E * (U - U_b) / A U) ^ 2 / 2) < 0)) ∧
-    ((∀ (A₀ G N_c S' : ℝ), S' ≠ 0 →
-        (A₀ ≥ 2 * G * N_c ↔ (A₀ - 2 * G * N_c) * S' ^ 2 ≥ 0)) ∧
-     (∀ (A ε G c : ℝ), 0 < A → (3 * A * ε ^ 2 ≥ G * c * A ↔ 3 * ε ^ 2 ≥ G * c)) ∧
-     (∀ (β x : ℝ), β ≠ 0 → 1 < x → 0 < 2 * β ^ 2 * x * (x - 1))) := by
+          ((4 * E / A U - (θ U) ^ 2) + (θ U) ^ 2 / 2) < 0)) := by
   sorry
 
-/-- **Theorem 2.3 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
+/-- **Theorem 3.2 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
 theorem page_curve_sandwich_and_greybody_table :
     (∀ κ : ℝ, 0 < κ →
       0 < tPageFrac κ ∧ tPageFrac κ < 1 ∧
@@ -337,7 +248,7 @@ theorem page_curve_sandwich_and_greybody_table :
      (512 / 1000 : ℝ) < tPageFrac (1623 / 1000) ∧ tPageFrac (1623 / 1000) < 514 / 1000) := by
   sorry
 
-/-- **Theorem 2.4 (Graph-Theoretic Tensor-Network Min-Cut Page Turnover & Generalized-Entropy Concavity Limit)** -/
+/-- **Theorem 3.3 (Graph-Theoretic Tensor-Network Min-Cut Page Turnover & Generalized-Entropy Concavity Limit)** -/
 theorem tn_dynamical_page_turnover_and_continuum_limit :
     (∃ TN : ℕ → TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
       (∀ k, Function.Injective (TN k).bdry) ∧

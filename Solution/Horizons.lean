@@ -194,7 +194,7 @@ lemma c2_target_6
     exact c1_species_bound_3 β x hβ hx
 
 -- ---------------------------------------------------------------------
--- PILLAR C — Type II₁ Page curve: sandwich, turnover, certified bounds
+-- PILLAR C — 4D Schwarzschild Page curve: sandwich, turnover, certified bounds
 -- ---------------------------------------------------------------------
 
 
@@ -648,8 +648,6 @@ lemma c6_inner_sq_eq_zero_iff {n : Type _} [Fintype n] [DecidableEq n]
     exact norm_eq_zero
   exact Iff.trans h1 h2
 
-
-def IsHermitian {α : Type*} [Star α] (A : Matrix n n α) : Prop := A.conjTranspose = A
 
 
 lemma c8_klein_double_sum_bridge {n : Type _} [Fintype n] [DecidableEq n]
@@ -2368,23 +2366,6 @@ theorem c46_target_8_part1 :
         c44_rtMinCutArea_c2_TN_4]
 
 
-theorem c47_t5_fixed :
-    (∀ (n : Type) [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ)
-      (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
-      IsDensityMatrix ρ → IsDensityMatrix σ → (∀ j : n, 0 < hσ.eigenvalues j) →
-      0 ≤ qRelEntropy ρ σ hρ hσ ∧ (qRelEntropy ρ σ hρ hσ = 0 ↔ ρ = σ)) ∧
-    (∀ (m n : Type) [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-      (ρ : Matrix (m × n) (m × n) ℂ) (hρ : ρ.IsHermitian)
-      (hA : (partialTraceB ρ).IsHermitian) (hB : (partialTraceA ρ).IsHermitian),
-      IsDensityMatrix ρ →
-      (∀ i : m, 0 < hA.eigenvalues i) → (∀ j : n, 0 < hB.eigenvalues j) →
-      vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) := by
-  refine ⟨?_, ?_⟩
-  · intro n _ _ ρ σ hρ hσ hρ_dm hσ_dm hσ_pos
-    exact c22_klein_inequality hρ hσ hρ_dm hσ_dm hσ_pos
-  · intro m n _ _ _ _ ρ hρ hA hB hρ_dm _ _
-    exact c41_bipartite_subadditivity hρ hρ_dm hA hB
-
 
 lemma c47_secondDiff_div_sq_tendsto {f f' : ℝ → ℝ} {f'' u₀ : ℝ}
     (hf1 : ∀ x, HasDerivAt f (f' x) x) (hf2 : HasDerivAt f' f'' u₀) :
@@ -2456,19 +2437,6 @@ lemma c47_secondDiff_div_sq_tendsto {f f' : ℝ → ℝ} {f'' u₀ : ℝ}
   exact h_abs
 
 
-theorem c48_target_5_verbatim :
-    (∀ (n : Type) [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ)
-      (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
-      IsDensityMatrix ρ → IsDensityMatrix σ → (∀ j : n, 0 < hσ.eigenvalues j) →
-      0 ≤ qRelEntropy ρ σ hρ hσ ∧ (qRelEntropy ρ σ hρ hσ = 0 ↔ ρ = σ)) ∧
-    (∀ (m n : Type) [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-      (ρ : Matrix (m × n) (m × n) ℂ) (hρ : ρ.IsHermitian)
-      (hA : (partialTraceB ρ).IsHermitian) (hB : (partialTraceA ρ).IsHermitian),
-      IsDensityMatrix ρ →
-      (∀ i : m, 0 < hA.eigenvalues i) → (∀ j : n, 0 < hB.eigenvalues j) →
-      vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) :=
-  c47_t5_fixed
-
 
 theorem c49_t6_final :
     (∀ (G U A_val A' θ' σ_val T_kk S' S'' : ℝ) (A θ S_d : ℝ → ℝ),
@@ -2513,21 +2481,8 @@ theorem c49_t6_final :
       exact h3
 
 
-theorem c51_target_5_final :
-    (∀ (n : Type) [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ)
-      (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
-      IsDensityMatrix ρ → IsDensityMatrix σ → (∀ j : n, 0 < hσ.eigenvalues j) →
-      0 ≤ qRelEntropy ρ σ hρ hσ ∧ (qRelEntropy ρ σ hρ hσ = 0 ↔ ρ = σ)) ∧
-    (∀ (m n : Type) [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-      (ρ : Matrix (m × n) (m × n) ℂ) (hρ : ρ.IsHermitian)
-      (hA : (partialTraceB ρ).IsHermitian) (hB : (partialTraceA ρ).IsHermitian),
-      IsDensityMatrix ρ →
-      (∀ i : m, 0 < hA.eigenvalues i) → (∀ j : n, 0 < hB.eigenvalues j) →
-      vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) :=
-  c48_target_5_verbatim
 
-
-theorem qth_p2_target_5 :
+theorem qth_thm_1_1 :
     (∀ (n : Type) [Fintype n] [DecidableEq n]
       (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
       IsDensityMatrix ρ → IsDensityMatrix σ →
@@ -2547,41 +2502,64 @@ theorem qth_p2_target_5 :
     exact c41_bipartite_subadditivity hρ hρ_dm hA hB
 
 
-theorem qth_p2_target_6 :
+theorem qth_thm_3_1 :
     (∀ (G U A_val A' θ' σ_val T_kk S' S'' : ℝ) (A θ S_d : ℝ → ℝ),
       0 < G → 0 < A_val → A U = A_val →
       HasDerivAt A A' U →
-      (∀ (u : ℝ), θ u = if u = U then A' / A_val else θ u) →
-      HasDerivAt θ θ' U → HasDerivAt S_d S'' U → S_d U = S' →
+      θ U = A' / A_val →
+      HasDerivAt θ θ' U →
+      HasDerivAt S_d S'' U →
+      S_d U = S' →
       θ' = -(A' / A_val) ^ 2 / 2 - σ_val ^ 2 - 8 * Real.pi * G * T_kk →
       HasDerivAt (fun u => θ u + 4 * G * S_d u / A u)
         (-(A' / A_val + 4 * G * S' / A_val) ^ 2 / 2 - σ_val ^ 2 -
-          4 * G / A_val * (2 * Real.pi * A_val * T_kk - S'' - 2 * G / A_val * S' ^ 2)) U) ∧
+          (4 * G / A_val) * (2 * Real.pi * A_val * T_kk - S'' - 2 * G / A_val * S' ^ 2)) U) ∧
     (∀ (E C U_b : ℝ), 0 < E → 0 < C →
-      let A := fun U => 2 * E * (U - U_b) ^ 2 + C / (4 * E);
-      let L := fun U => Real.sqrt (A U);
-      (∀ (U : ℝ), 0 < A U) ∧
-        (∀ (U : ℝ), HasDerivAt L (2 * E * (U - U_b) / L U) U) ∧
-          (∀ (U : ℝ), 1 / 2 * (2 * E * (U - U_b) / L U) ^ 2 + C / (4 * L U ^ 2) = E) ∧
-            ∀ (G U : ℝ),
-              0 < G →
-                -(1 / (8 * Real.pi * G)) *
-                    (4 * E / A U - (4 * E * (U - U_b) / A U) ^ 2 +
-                      (4 * E * (U - U_b) / A U) ^ 2 / 2) < 0) ∧
-      (∀ (A₀ G N_c S' : ℝ), S' ≠ 0 →
-        (A₀ ≥ 2 * G * N_c ↔ (A₀ - 2 * G * N_c) * S' ^ 2 ≥ 0)) ∧
-        (∀ (A ε G c : ℝ), 0 < A → (3 * A * ε ^ 2 ≥ G * c * A ↔ 3 * ε ^ 2 ≥ G * c)) ∧
-        ∀ (β x : ℝ), β ≠ 0 → 1 < x → 0 < 2 * β ^ 2 * x * (x - 1) := by
-  refine ⟨c49_t6_final.1, ?_, c49_t6_final.2.2.1, c49_t6_final.2.2.2.1, c49_t6_final.2.2.2.2⟩
-  intro E C U_b hE hC A L
-  have h := c49_t6_final.2.1 E C U_b hE hC
-  refine ⟨h.1, h.2.1, ?_, h.2.2.2⟩
-  intro U
-  dsimp only [L, A]
-  linarith [h.2.2.1 U]
+      let A : ℝ → ℝ := fun U => 2 * E * (U - U_b) ^ 2 + C / (4 * E)
+      let L : ℝ → ℝ := fun U => Real.sqrt (A U)
+      let θ : ℝ → ℝ := fun U => 4 * E * (U - U_b) / A U
+      (∀ U, 0 < A U) ∧
+      (∀ U, HasDerivAt L (2 * E * (U - U_b) / L U) U) ∧
+      (∀ U, (1 / 2 : ℝ) * (2 * E * (U - U_b) / L U) ^ 2 + C / (4 * (L U) ^ 2) = E) ∧
+      (∀ U, HasDerivAt θ (4 * E / A U - (θ U) ^ 2) U) ∧
+      (∀ (G U : ℝ), 0 < G →
+        -(1 / (8 * Real.pi * G)) *
+          ((4 * E / A U - (θ U) ^ 2) + (θ U) ^ 2 / 2) < 0)) := by
+  refine ⟨?_, ?_⟩
+  · intro G U A_val A' θ' σ_val T_kk S' S'' A θ S_d hG hAval hAU hA hθU hθ hSd hSdU hray
+    exact c49_t6_final.1 G U A_val A' θ' σ_val T_kk S' S'' A θ S_d hG hAval hAU hA
+      (fun u => by
+        by_cases hu : u = U
+        · simp [hu, hθU]
+        · simp [hu]) hθ hSd hSdU hray
+  · intro E C U_b hE hC A L θ
+    have h := c49_t6_final.2.1 E C U_b hE hC
+    refine ⟨h.1, h.2.1, ?_, ?_, h.2.2.2⟩
+    · intro U
+      dsimp only [L, A]
+      linarith [h.2.2.1 U]
+    · intro U
+      have hApos : A U ≠ 0 := ne_of_gt (h.1 U)
+      have hnum : HasDerivAt (fun u => 4 * E * (u - U_b)) (4 * E) U := by
+        have h1 : HasDerivAt (fun u : ℝ => u - U_b) 1 U := (hasDerivAt_id U).sub_const U_b
+        convert h1.const_mul (4 * E) using 1
+        ring
+      have hden : HasDerivAt A (4 * E * (U - U_b)) U := by
+        have h1 : HasDerivAt (fun u : ℝ => u - U_b) 1 U := (hasDerivAt_id U).sub_const U_b
+        have h2 : HasDerivAt (fun u : ℝ => (u - U_b) ^ 2) (2 * (U - U_b)) U := by
+          convert h1.pow 2 using 1
+          ring
+        have h3 : HasDerivAt (fun u : ℝ => 2 * E * (u - U_b) ^ 2 + C / (4 * E))
+            (2 * E * (2 * (U - U_b))) U := (h2.const_mul (2 * E)).add_const (C / (4 * E))
+        convert h3 using 1
+        ring
+      have hdiv := hnum.div hden hApos
+      convert hdiv using 1
+      dsimp only [θ]
+      field_simp [hApos]
 
 
-theorem qth_p2_target_7 :
+theorem qth_thm_3_2 :
     (∀ (κ : ℝ),
       0 < κ →
         0 < tPageFrac κ ∧
@@ -2691,7 +2669,7 @@ theorem qth_p2_target_7 :
     linarith
 
 
-theorem qth_p2_target_8 :
+theorem qth_thm_3_3 :
     (∃ TN : ℕ → TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
       (∀ k, Function.Injective (TN k).bdry) ∧
       rtMinCutArea (TN 0) ({0, 1} : Finset (Fin 4)) <
