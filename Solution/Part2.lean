@@ -2539,10 +2539,12 @@ theorem qth_p2_target_5 :
       (hA : (partialTraceB ρ).IsHermitian)
       (hB : (partialTraceA ρ).IsHermitian),
       IsDensityMatrix ρ →
-      (∀ i, 0 < hA.eigenvalues i) →
-      (∀ j, 0 < hB.eigenvalues j) →
-      vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) :=
-  c51_target_5_final
+      vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) := by
+  refine ⟨?_, ?_⟩
+  · intro n _ _ ρ σ hρ hσ hρ_dm hσ_dm hσ_pos
+    exact c22_klein_inequality hρ hσ hρ_dm hσ_dm hσ_pos
+  · intro m n _ _ _ _ ρ hρ hA hB hρ_dm
+    exact c41_bipartite_subadditivity hρ hρ_dm hA hB
 
 
 theorem qth_p2_target_6 :
@@ -2697,10 +2699,10 @@ theorem qth_p2_target_8 :
       rtMinCutArea (TN 4) ({0, 1} : Finset (Fin 4)) <
         rtMinCutArea (TN 2) ({0, 1} : Finset (Fin 4)) ∧
       (∀ k ≤ 2, secondDiff (fun j => rtMinCutArea (TN j) ({0, 1} : Finset (Fin 4))) k ≤ 0)) ∧
-    (∀ (G_N u₀ A' A'' S' S'' : ℝ) (A A_d S_out S_d : ℝ → ℝ),
+    (∀ (G_N u₀ A'' S'' : ℝ) (A A_d S_out S_d : ℝ → ℝ),
       0 < G_N →
-      (∀ u, HasDerivAt A (A_d u) u) → HasDerivAt A_d A'' u₀ → A_d u₀ = A' →
-      (∀ u, HasDerivAt S_out (S_d u) u) → HasDerivAt S_d S'' u₀ → S_d u₀ = S' →
+      (∀ u, HasDerivAt A (A_d u) u) → HasDerivAt A_d A'' u₀ →
+      (∀ u, HasDerivAt S_out (S_d u) u) → HasDerivAt S_d S'' u₀ →
       let S_gen : ℝ → ℝ := fun u => A u / (4 * G_N) + S_out u
       Filter.Tendsto
         (fun h : ℝ => (S_gen (u₀ + 2 * h) - 2 * S_gen (u₀ + h) + S_gen u₀) / h ^ 2)
@@ -2710,7 +2712,7 @@ theorem qth_p2_target_8 :
           S_gen (u₀ + 2 * h) - 2 * S_gen (u₀ + h) + S_gen u₀ ≤ 0) →
         A'' / (4 * G_N) + S'' ≤ 0)) := by
   refine ⟨c46_target_8_part1, ?_⟩
-  intro G_N u₀ A' A'' S' S'' A A_d S_out S_d _hG_N hA hAd _hAd0 hS hSd _hSd0
+  intro G_N u₀ A'' S'' A A_d S_out S_d _hG_N hA hAd hS hSd
   show Filter.Tendsto
       (fun h : ℝ => (A (u₀ + 2 * h) / (4 * G_N) + S_out (u₀ + 2 * h) -
           2 * (A (u₀ + h) / (4 * G_N) + S_out (u₀ + h)) +
@@ -2735,9 +2737,5 @@ theorem qth_p2_target_8 :
   filter_upwards [h] with x hx
   exact div_nonpos_of_nonpos_of_nonneg hx (sq_nonneg x)
 
-
-def f : Nat :=
-  have x := 1
-  x + 1
 
 end QTH

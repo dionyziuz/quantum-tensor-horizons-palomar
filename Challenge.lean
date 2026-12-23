@@ -268,7 +268,7 @@ theorem layered_tn_focusing_and_ringdown :
         quantumExpansion TN.toHorizon k = 0)) := by
   sorry
 
-/-- **Theorem 2.1 (General Finite-Dimensional Klein's Inequality & Bipartite Subadditivity)** -/
+/-- **Theorem 2.1 (General Finite-Dimensional Klein's Inequality & Rank-Unrestricted Bipartite Subadditivity)** -/
 theorem klein_inequality_and_bipartite_subadditivity :
     (∀ (n : Type) [Fintype n] [DecidableEq n]
       (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian),
@@ -281,8 +281,6 @@ theorem klein_inequality_and_bipartite_subadditivity :
       (hA : (partialTraceB ρ).IsHermitian)
       (hB : (partialTraceA ρ).IsHermitian),
       IsDensityMatrix ρ →
-      (∀ i, 0 < hA.eigenvalues i) →
-      (∀ j, 0 < hB.eigenvalues j) →
       vnEntropy ρ hρ ≤ vnEntropy (partialTraceB ρ) hA + vnEntropy (partialTraceA ρ) hB) := by
   sorry
 
@@ -339,7 +337,7 @@ theorem page_curve_sandwich_and_greybody_table :
      (512 / 1000 : ℝ) < tPageFrac (1623 / 1000) ∧ tPageFrac (1623 / 1000) < 514 / 1000) := by
   sorry
 
-/-- **Theorem 2.4 (Direct Stage I TensorNetwork Dynamical Page Turnover & Continuum QFC Limit)** -/
+/-- **Theorem 2.4 (Graph-Theoretic Tensor-Network Min-Cut Page Turnover & Generalized-Entropy Concavity Limit)** -/
 theorem tn_dynamical_page_turnover_and_continuum_limit :
     (∃ TN : ℕ → TensorNetwork (Fin 5) (Fin 4) (fun _ => 2),
       (∀ k, Function.Injective (TN k).bdry) ∧
@@ -348,10 +346,10 @@ theorem tn_dynamical_page_turnover_and_continuum_limit :
       rtMinCutArea (TN 4) ({0, 1} : Finset (Fin 4)) <
         rtMinCutArea (TN 2) ({0, 1} : Finset (Fin 4)) ∧
       (∀ k ≤ 2, secondDiff (fun j => rtMinCutArea (TN j) ({0, 1} : Finset (Fin 4))) k ≤ 0)) ∧
-    (∀ (G_N u₀ A' A'' S' S'' : ℝ) (A A_d S_out S_d : ℝ → ℝ),
+    (∀ (G_N u₀ A'' S'' : ℝ) (A A_d S_out S_d : ℝ → ℝ),
       0 < G_N →
-      (∀ u, HasDerivAt A (A_d u) u) → HasDerivAt A_d A'' u₀ → A_d u₀ = A' →
-      (∀ u, HasDerivAt S_out (S_d u) u) → HasDerivAt S_d S'' u₀ → S_d u₀ = S' →
+      (∀ u, HasDerivAt A (A_d u) u) → HasDerivAt A_d A'' u₀ →
+      (∀ u, HasDerivAt S_out (S_d u) u) → HasDerivAt S_d S'' u₀ →
       let S_gen : ℝ → ℝ := fun u => A u / (4 * G_N) + S_out u
       Filter.Tendsto
         (fun h : ℝ => (S_gen (u₀ + 2 * h) - 2 * S_gen (u₀ + h) + S_gen u₀) / h ^ 2)

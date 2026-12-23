@@ -1,0 +1,45 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QTH.discrete_qfc_gsl_and_ssa_witness",
+    "QTH.discrete_raychaudhuri_qnec_and_nec_violation",
+    "QTH.discrete_qfc_species_bound_and_sharpness",
+    "QTH.layered_tn_focusing_and_ringdown",
+    "QTH.klein_inequality_and_bipartite_subadditivity",
+    "QTH.continuum_raychaudhuri_casimir_and_species_bound",
+    "QTH.page_curve_sandwich_and_greybody_table",
+    "QTH.tn_dynamical_page_turnover_and_continuum_limit"
+  ],
+  "definition_names": [
+    "QTH.DiscreteHorizon",
+    "QTH.genEntropy",
+    "QTH.quantumExpansion",
+    "QTH.secondDiff",
+    "QTH.DiscreteQFC",
+    "QTH.IsDensityMatrix",
+    "QTH.vnEntropy",
+    "QTH.qRelEntropy",
+    "QTH.partialTraceB",
+    "QTH.partialTraceA",
+    "QTH.rhoABC",
+    "QTH.rhoAB",
+    "QTH.rhoBC",
+    "QTH.rhoB",
+    "QTH.rtArea",
+    "QTH.LayeredHorizonTN",
+    "QTH.tPageFrac",
+    "QTH.pageCurve",
+    "QTH.TensorNetwork",
+    "QTH.tnCutEdges",
+    "QTH.rtCutBond",
+    "QTH.homologousCuts",
+    "QTH.rtMinCutArea"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
