@@ -580,7 +580,7 @@ lemma c18_final_log_two_pos : 0 < Real.log 2 :=
 -- each a 1-line delegation to the matching verified brick.
 -- ============================================================
 
-lemma qth_thm_2_1 :
+lemma qth_thm_2_1_scalar :
     (∀ (S K : ℝ → ℝ) (S' K' : ℝ),
       HasDerivAt S S' 0 → HasDerivAt K K' 0 →
       (∀ᶠ s in nhds 0, S s - S 0 ≤ K s - K 0) →
@@ -850,7 +850,7 @@ lemma c20_t12_b25 :
   rw [show (1 : ℝ) - 2 / 5 = 3 / 5 by norm_num, e1, e2]
   ring
 
-lemma qth_thm_2_3 :
+lemma qth_thm_2_3_scalar :
     (∀ p : ℝ, 0 < p → p < 1 →
       0 < Real.log 2 - binEntropy (p / 2) ∧
       Real.log 2 - binEntropy (p / 2) < Real.log 2) ∧
@@ -1229,5 +1229,362 @@ theorem qth_thm_1_2 :
   · intro hρσ
     have hz := hklein.2.mpr hρσ
     linarith
+
+/-! ### Part I (`Matrix`) → Part II (2×2 Qubit Density Matrices) Formal Spectral Bridge -/
+
+lemma qth_diag_isHermitian {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ) :
+    (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian := by
+  ext i j
+  simp only [Matrix.conjTranspose_apply, Matrix.diagonal_apply]
+  by_cases h : i = j
+  · subst h; simp
+  · have h' : j ≠ i := Ne.symm h
+    simp [h, h']
+
+lemma qth_diag_isDensityMatrix {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ)
+    (ha : ∀ k, 0 ≤ a k) (hsum : ∑ k, a k = 1) :
+    IsDensityMatrix (Matrix.diagonal (fun k => (a k : ℂ))) := by
+  refine ⟨qth_diag_isHermitian a, ?_, ?_⟩
+  · intro v
+    have hmul : dotProduct (star v) ((Matrix.diagonal (fun k => (a k : ℂ))).mulVec v) =
+        ∑ k : n, ((a k * Complex.normSq (v k) : ℝ) : ℂ) := by
+      simp only [dotProduct, Matrix.mulVec_diagonal, Pi.star_apply]
+      refine Finset.sum_congr rfl (fun k _ => ?_)
+      rw [← mul_assoc, mul_comm (star (v k)), mul_assoc, c30_t9_conj_mul]
+      push_cast; ring
+    rw [hmul, ← Complex.ofReal_sum, Complex.ofReal_re]
+    exact Finset.sum_nonneg (fun k _ => mul_nonneg (ha k) (Complex.normSq_nonneg (v k)))
+  · rw [Matrix.trace_diagonal, ← Complex.ofReal_sum, hsum]
+    simp
+
+lemma qth_diag_eigenvector_eq {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ)
+    (hM : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian) (i k : n)
+    (hne : (hM.eigenvectorBasis i).ofLp k ≠ 0) :
+    hM.eigenvalues i = a k := by
+  have h := congr_fun (hM.mulVec_eigenvectorBasis i) k
+  simp only [Matrix.mulVec_diagonal, Pi.smul_apply, Complex.real_smul] at h
+  have h' : ((a k : ℂ) - (hM.eigenvalues i : ℂ)) * (hM.eigenvectorBasis i).ofLp k = 0 := by
+    linear_combination h
+  have hsub : (a k : ℂ) - (hM.eigenvalues i : ℂ) = 0 :=
+    (mul_eq_zero.mp h').resolve_right hne
+  have heq : (hM.eigenvalues i : ℂ) = (a k : ℂ) := by linear_combination -hsub
+  exact_mod_cast heq
+
+lemma qth_basis_normSq_sums {n : Type} [Fintype n] [DecidableEq n]
+    (M : Matrix n n ℂ) (hM : M.IsHermitian) :
+    (∀ i : n, ∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) = 1) ∧
+    (∀ k : n, ∑ i : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) = 1) := by
+  have hU := c26_t9_unitary_star_mul_self n M hM
+  have hUr := c31_t9_right_inv n (hM.eigenvectorUnitary : Matrix n n ℂ) hU
+  constructor
+  · intro i
+    have h1 : (star (hM.eigenvectorUnitary : Matrix n n ℂ) *
+        (hM.eigenvectorUnitary : Matrix n n ℂ)) i i = 1 := by
+      rw [hU]; exact Matrix.one_apply_eq i
+    have h2 : (∑ k : n, (Complex.normSq ((hM.eigenvectorBasis i).ofLp k) : ℂ)) = 1 := by
+      rw [← h1, Matrix.mul_apply]
+      refine Finset.sum_congr rfl (fun k _ => ?_)
+      simp only [Matrix.star_apply]
+      have hcoef : (hM.eigenvectorUnitary : Matrix n n ℂ) k i = (hM.eigenvectorBasis i).ofLp k := rfl
+      rw [hcoef, c30_t9_conj_mul]
+    have h3 : ((∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) : ℝ) : ℂ) = ((1 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]; simpa using h2
+    exact_mod_cast h3
+  · intro k
+    have h1 : ((hM.eigenvectorUnitary : Matrix n n ℂ) *
+        star (hM.eigenvectorUnitary : Matrix n n ℂ)) k k = 1 := by
+      rw [hUr]; exact Matrix.one_apply_eq k
+    have h2 : (∑ i : n, (Complex.normSq ((hM.eigenvectorBasis i).ofLp k) : ℂ)) = 1 := by
+      rw [← h1, Matrix.mul_apply]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      simp only [Matrix.star_apply]
+      have hcoef : (hM.eigenvectorUnitary : Matrix n n ℂ) k i = (hM.eigenvectorBasis i).ofLp k := rfl
+      rw [hcoef, c30_t9_mul_conj]
+    have h3 : ((∑ i : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) : ℝ) : ℂ) = ((1 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]; simpa using h2
+    exact_mod_cast h3
+
+lemma qth_diag_eigenvalues_pos {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ)
+    (hM : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian)
+    (hpos : ∀ k, 0 < a k) : ∀ i, 0 < hM.eigenvalues i := by
+  intro i
+  have hsum := (qth_basis_normSq_sums _ hM).1 i
+  have hex : ∃ k : n, (hM.eigenvectorBasis i).ofLp k ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have hz : ∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) = 0 := by
+      refine Finset.sum_eq_zero (fun k _ => ?_)
+      rw [hall k, Complex.normSq_zero]
+    linarith
+  rcases hex with ⟨k, hk⟩
+  rw [qth_diag_eigenvector_eq a hM i k hk]
+  exact hpos k
+
+lemma qth_diag_sum_eigenvalues {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ)
+    (hM : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian) (f : ℝ → ℝ) :
+    ∑ i : n, f (hM.eigenvalues i) = ∑ k : n, f (a k) := by
+  have hsums := qth_basis_normSq_sums _ hM
+  calc
+    ∑ i : n, f (hM.eigenvalues i)
+      = ∑ i : n, (∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k)) * f (hM.eigenvalues i) := by
+        refine Finset.sum_congr rfl (fun i _ => by rw [hsums.1 i, one_mul])
+    _ = ∑ i : n, ∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) * f (hM.eigenvalues i) := by
+        refine Finset.sum_congr rfl (fun i _ => Finset.sum_mul _ _ _)
+    _ = ∑ i : n, ∑ k : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) * f (a k) := by
+        refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun k _ => ?_))
+        by_cases hk : (hM.eigenvectorBasis i).ofLp k = 0
+        · rw [hk, Complex.normSq_zero, zero_mul, zero_mul]
+        · rw [qth_diag_eigenvector_eq a hM i k hk]
+    _ = ∑ k : n, ∑ i : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k) * f (a k) :=
+        Finset.sum_comm
+    _ = ∑ k : n, (∑ i : n, Complex.normSq ((hM.eigenvectorBasis i).ofLp k)) * f (a k) := by
+        refine Finset.sum_congr rfl (fun k _ => (Finset.sum_mul _ _ _).symm)
+    _ = ∑ k : n, f (a k) := by
+        refine Finset.sum_congr rfl (fun k _ => by rw [hsums.2 k, one_mul])
+
+lemma qth_diag_vnEntropy {n : Type} [Fintype n] [DecidableEq n] (a : n → ℝ)
+    (hM : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian) :
+    vnEntropy (Matrix.diagonal (fun k => (a k : ℂ))) hM = -∑ k : n, a k * Real.log (a k) := by
+  simp only [vnEntropy]
+  rw [qth_diag_sum_eigenvalues a hM (fun x => x * Real.log x)]
+
+lemma qth_diag_modEnergy {n : Type} [Fintype n] [DecidableEq n] (a b : n → ℝ)
+    (hρ : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian)
+    (hσ : (Matrix.diagonal (fun k => (b k : ℂ))).IsHermitian) :
+    modEnergy (Matrix.diagonal (fun k => (a k : ℂ))) (Matrix.diagonal (fun k => (b k : ℂ))) hρ hσ =
+      -∑ k : n, a k * Real.log (b k) := by
+  have hquad : ∀ j : n,
+      ∑ i : n, hρ.eigenvalues i *
+        ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2 =
+      ∑ k : n, a k * Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) := by
+    intro j
+    have hspec := c32_spectral_quad_complex hρ (hσ.eigenvectorBasis j)
+    have hlhs : ∑ p : n, ∑ q : n,
+        star ((hσ.eigenvectorBasis j).ofLp p) *
+          (Matrix.diagonal (fun k => (a k : ℂ))) p q *
+          (hσ.eigenvectorBasis j).ofLp q =
+        ((∑ k : n, a k * Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]
+      refine Finset.sum_congr rfl (fun p _ => ?_)
+      simp only [Matrix.diagonal_apply, mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+        Finset.mem_univ, ↓reduceIte]
+      rw [mul_comm (star ((hσ.eigenvectorBasis j).ofLp p)), mul_assoc, c30_t9_conj_mul]
+      push_cast; ring
+    have hrhs : ∑ i : n, ((hρ.eigenvalues i *
+        ‖@inner ℂ (EuclideanSpace ℂ n) _ (hρ.eigenvectorBasis i) (hσ.eigenvectorBasis j)‖ ^ 2 : ℝ) : ℂ) =
+        ((∑ i : n, hρ.eigenvalues i *
+          ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      have hsymm : ‖@inner ℂ (EuclideanSpace ℂ n) _ (hρ.eigenvectorBasis i) (hσ.eigenvectorBasis j)‖ =
+          ‖@inner ℂ (EuclideanSpace ℂ n) _ (hσ.eigenvectorBasis j) (hρ.eigenvectorBasis i)‖ :=
+        norm_inner_symm _ _
+      have hinner : @inner ℂ (EuclideanSpace ℂ n) _ (hσ.eigenvectorBasis j) (hρ.eigenvectorBasis i) =
+          ∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k := by
+        simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, mul_comm]
+      rw [hsymm, hinner]
+    have hceq : ((∑ i : n, hρ.eigenvalues i *
+        ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2 : ℝ) : ℂ) =
+        ((∑ k : n, a k * Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) : ℝ) : ℂ) := by
+      rw [← hrhs, ← hspec, hlhs]
+    exact_mod_cast hceq
+  have hsums := qth_basis_normSq_sums _ hσ
+  simp only [modEnergy]
+  congr 1
+  calc
+    ∑ i : n, ∑ j : n, hρ.eigenvalues i *
+        ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2 *
+        Real.log (hσ.eigenvalues j)
+      = ∑ j : n, ∑ i : n, hρ.eigenvalues i *
+          ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2 *
+          Real.log (hσ.eigenvalues j) := Finset.sum_comm
+    _ = ∑ j : n, (∑ i : n, hρ.eigenvalues i *
+          ‖∑ k : n, star ((hσ.eigenvectorBasis j).ofLp k) * (hρ.eigenvectorBasis i).ofLp k‖ ^ 2) *
+          Real.log (hσ.eigenvalues j) := by
+        refine Finset.sum_congr rfl (fun j _ => (Finset.sum_mul _ _ _).symm)
+    _ = ∑ j : n, (∑ k : n, a k * Complex.normSq ((hσ.eigenvectorBasis j).ofLp k)) *
+          Real.log (hσ.eigenvalues j) := by
+        refine Finset.sum_congr rfl (fun j _ => by rw [hquad j])
+    _ = ∑ j : n, ∑ k : n, a k * (Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) *
+          Real.log (hσ.eigenvalues j)) := by
+        refine Finset.sum_congr rfl (fun j _ => by
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl (fun k _ => by ring))
+    _ = ∑ k : n, ∑ j : n, a k * (Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) *
+          Real.log (hσ.eigenvalues j)) := Finset.sum_comm
+    _ = ∑ k : n, a k * (∑ j : n, Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) *
+          Real.log (hσ.eigenvalues j)) := by
+        refine Finset.sum_congr rfl (fun k _ => (Finset.mul_sum _ _ _).symm)
+    _ = ∑ k : n, a k * (∑ j : n, Complex.normSq ((hσ.eigenvectorBasis j).ofLp k) *
+          Real.log (b k)) := by
+        refine Finset.sum_congr rfl (fun k _ => by
+          congr 1
+          refine Finset.sum_congr rfl (fun j _ => ?_)
+          by_cases hk : (hσ.eigenvectorBasis j).ofLp k = 0
+          · rw [hk, Complex.normSq_zero, zero_mul, zero_mul]
+          · rw [qth_diag_eigenvector_eq b hσ j k hk])
+    _ = ∑ k : n, a k * Real.log (b k) := by
+        refine Finset.sum_congr rfl (fun k _ => by
+          rw [← Finset.sum_mul, hsums.2 k, one_mul])
+
+lemma qth_diag_qRelEntropy {n : Type} [Fintype n] [DecidableEq n] (a b : n → ℝ)
+    (hρ : (Matrix.diagonal (fun k => (a k : ℂ))).IsHermitian)
+    (hσ : (Matrix.diagonal (fun k => (b k : ℂ))).IsHermitian) :
+    qRelEntropy (Matrix.diagonal (fun k => (a k : ℂ))) (Matrix.diagonal (fun k => (b k : ℂ))) hρ hσ =
+      (-∑ k : n, a k * Real.log (b k)) - (-∑ k : n, a k * Real.log (a k)) := by
+  have hdecomp := qth_thm_1_2.2.1 n _ _ hρ hσ
+  have hself := qth_thm_1_2.1 n _ hσ
+  rw [hdecomp, hself, qth_diag_modEnergy a b hρ hσ, qth_diag_vnEntropy a hρ]
+  ring
+
+theorem qth_thm_2_1 :
+    (∀ (S K : ℝ → ℝ) (S' K' : ℝ),
+      HasDerivAt S S' 0 → HasDerivAt K K' 0 →
+      (∀ᶠ s in nhds 0, S s - S 0 ≤ K s - K 0) →
+      S' = K' ∧ HasDerivAt (fun s => (K s - K 0) - (S s - S 0)) 0 0) ∧
+    (let S : ℝ → ℝ := fun s => binEntropy (1 / 3 + s)
+     let K : ℝ → ℝ := fun s => -((1 / 3 + s) * Real.log (1 / 3) + (2 / 3 - s) * Real.log (2 / 3))
+     let D : ℝ → ℝ := fun s => (K s - K 0) - (S s - S 0)
+     let D' : ℝ → ℝ := fun s => Real.log ((1 / 3 + s) / (1 / 3)) - Real.log ((2 / 3 - s) / (2 / 3))
+     let σ : Matrix (Fin 2) (Fin 2) ℂ :=
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 / 3 : ℝ) : ℂ) else ((2 / 3 : ℝ) : ℂ))
+     let ρ : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun s =>
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 / 3 + s : ℝ) : ℂ) else ((2 / 3 - s : ℝ) : ℂ))
+     HasDerivAt S (Real.log 2) 0 ∧
+     HasDerivAt K (Real.log 2) 0 ∧
+     HasDerivAt D 0 0 ∧
+     0 < Real.log 2 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → HasDerivAt D (D' s) s) ∧
+     HasDerivAt D' (9 / 2) 0 ∧
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → s ≠ 0 → 0 < D s) ∧
+     (∃ hσ : σ.IsHermitian,
+       IsDensityMatrix σ ∧
+       (∀ j, 0 < hσ.eigenvalues j) ∧
+       ∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 →
+         ∃ hρ : (ρ s).IsHermitian,
+           IsDensityMatrix (ρ s) ∧
+           vnEntropy (ρ s) hρ = S s ∧
+           modEnergy (ρ s) σ hρ hσ = K s ∧
+           qRelEntropy (ρ s) σ hρ hσ = D s)) := by
+  have hsc := qth_thm_2_1_scalar
+  refine ⟨hsc.1, ?_⟩
+  intro S K D D' σ ρ
+  refine ⟨hsc.2.1, hsc.2.2.1, hsc.2.2.2.1, hsc.2.2.2.2.1, hsc.2.2.2.2.2.1,
+    hsc.2.2.2.2.2.2.1, hsc.2.2.2.2.2.2.2, ?_⟩
+  let b : Fin 2 → ℝ := fun k => if k = 0 then (1 / 3 : ℝ) else (2 / 3 : ℝ)
+  have hσ_eq : σ = Matrix.diagonal (fun k => (b k : ℂ)) := by
+    ext i j; simp only [σ, b, Matrix.diagonal_apply]; split_ifs <;> rfl
+  have hσ_herm : σ.IsHermitian := hσ_eq ▸ qth_diag_isHermitian b
+  have hσ_dm : IsDensityMatrix σ := by
+    rw [hσ_eq]
+    refine qth_diag_isDensityMatrix b (fun k => ?_) ?_
+    · fin_cases k <;> norm_num [b]
+    · simp [Fin.sum_univ_two, b]; norm_num
+  have hσ_pos : ∀ j, 0 < hσ_herm.eigenvalues j := by
+    have h' : ∀ j, 0 < (qth_diag_isHermitian b).eigenvalues j :=
+      qth_diag_eigenvalues_pos b (qth_diag_isHermitian b) (fun k => by fin_cases k <;> norm_num [b])
+    simpa [hσ_eq] using h'
+  refine ⟨hσ_herm, hσ_dm, hσ_pos, fun s hs1 hs2 => ?_⟩
+  let a : Fin 2 → ℝ := fun k => if k = 0 then (1 / 3 + s : ℝ) else (2 / 3 - s : ℝ)
+  have hρ_eq : ρ s = Matrix.diagonal (fun k => (a k : ℂ)) := by
+    ext i j; simp only [ρ, a, Matrix.diagonal_apply]; split_ifs <;> rfl
+  have hρ_herm : (ρ s).IsHermitian := hρ_eq ▸ qth_diag_isHermitian a
+  have hρ_dm : IsDensityMatrix (ρ s) := by
+    rw [hρ_eq]
+    refine qth_diag_isDensityMatrix a (fun k => ?_) ?_
+    · fin_cases k <;> simp [a] <;> linarith
+    · simp [Fin.sum_univ_two, a]; ring
+  refine ⟨hρ_herm, hρ_dm, ?_, ?_, ?_⟩
+  · have hvn : vnEntropy (Matrix.diagonal (fun k => (a k : ℂ))) (qth_diag_isHermitian a) = S s := by
+      rw [qth_diag_vnEntropy a]
+      simp only [Fin.sum_univ_two, a, S, binEntropy]
+      have hsub : (1 : ℝ) - (1 / 3 + s) = 2 / 3 - s := by ring
+      norm_num [hsub]
+    simpa [hρ_eq] using hvn
+  · have hmod : modEnergy (Matrix.diagonal (fun k => (a k : ℂ)))
+        (Matrix.diagonal (fun k => (b k : ℂ))) (qth_diag_isHermitian a) (qth_diag_isHermitian b) = K s := by
+      rw [qth_diag_modEnergy a b]
+      simp only [Fin.sum_univ_two, a, b, K]
+      norm_num
+    simpa [hρ_eq, hσ_eq] using hmod
+  · have hrel : qRelEntropy (Matrix.diagonal (fun k => (a k : ℂ)))
+        (Matrix.diagonal (fun k => (b k : ℂ))) (qth_diag_isHermitian a) (qth_diag_isHermitian b) = D s := by
+      rw [qth_diag_qRelEntropy a b]
+      have hKS0 : K 0 = S 0 := c18_t10_K0_eq_S0
+      simp only [Fin.sum_univ_two, a, b, D, K, S, binEntropy] at hKS0 ⊢
+      have hsub : (1 : ℝ) - (1 / 3 + s) = 2 / 3 - s := by ring
+      have hsub0 : (1 : ℝ) - (1 / 3 + 0) = 2 / 3 - 0 := by ring
+      norm_num [hsub, hsub0] at hKS0 ⊢
+    simpa [hρ_eq, hσ_eq] using hrel
+
+theorem qth_thm_2_3 :
+    (∀ p : ℝ, 0 < p → p < 1 →
+      0 < Real.log 2 - binEntropy (p / 2) ∧
+      Real.log 2 - binEntropy (p / 2) < Real.log 2) ∧
+    (∀ p₁ p₂ : ℝ, 0 < p₁ → p₁ < p₂ → p₂ < 1 →
+      Real.log 2 - binEntropy (p₂ / 2) < Real.log 2 - binEntropy (p₁ / 2)) ∧
+    ((6931 / 10000 : ℝ) < Real.log 2 ∧ Real.log 2 < 6932 / 10000 ∧
+     (130 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 4) ∧
+       Real.log 2 - binEntropy (1 / 4) < 132 / 1000 ∧
+     (366 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 10) ∧
+       Real.log 2 - binEntropy (1 / 10) < 369 / 1000 ∧
+     (16 / 1000 : ℝ) < Real.log 2 - binEntropy (2 / 5) ∧
+       Real.log 2 - binEntropy (2 / 5) < 22 / 1000) ∧
+    (let σ : Matrix (Fin 2) (Fin 2) ℂ :=
+       Matrix.diagonal (fun _ : Fin 2 => ((1 / 2 : ℝ) : ℂ))
+     let ρ_dep : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun p =>
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 - p / 2 : ℝ) : ℂ) else ((p / 2 : ℝ) : ℂ))
+     ∃ hσ : σ.IsHermitian,
+       IsDensityMatrix σ ∧
+       (∀ j, 0 < hσ.eigenvalues j) ∧
+       ∀ p : ℝ, 0 < p → p < 1 →
+         ∃ hρ : (ρ_dep p).IsHermitian,
+           IsDensityMatrix (ρ_dep p) ∧
+           vnEntropy (ρ_dep p) hρ = binEntropy (p / 2) ∧
+           modEnergy (ρ_dep p) σ hρ hσ = Real.log 2 ∧
+           qRelEntropy (ρ_dep p) σ hρ hσ = Real.log 2 - binEntropy (p / 2)) := by
+  have hsc := qth_thm_2_3_scalar
+  refine ⟨hsc.1, hsc.2.1, hsc.2.2, ?_⟩
+  intro σ ρ_dep
+  let b : Fin 2 → ℝ := fun _ => (1 / 2 : ℝ)
+  have hσ_eq : σ = Matrix.diagonal (fun k => (b k : ℂ)) := rfl
+  have hσ_herm : σ.IsHermitian := qth_diag_isHermitian b
+  have hσ_dm : IsDensityMatrix σ :=
+    qth_diag_isDensityMatrix b (fun _ => by norm_num [b]) (by simp [Fin.sum_univ_two, b])
+  have hσ_pos : ∀ j, 0 < hσ_herm.eigenvalues j :=
+    qth_diag_eigenvalues_pos b hσ_herm (fun _ => by norm_num [b])
+  refine ⟨hσ_herm, hσ_dm, hσ_pos, fun p hp0 hp1 => ?_⟩
+  let a : Fin 2 → ℝ := fun k => if k = 0 then (1 - p / 2 : ℝ) else (p / 2 : ℝ)
+  have hρ_eq : ρ_dep p = Matrix.diagonal (fun k => (a k : ℂ)) := by
+    ext i j; simp only [ρ_dep, a, Matrix.diagonal_apply]; split_ifs <;> rfl
+  have hρ_herm : (ρ_dep p).IsHermitian := hρ_eq ▸ qth_diag_isHermitian a
+  have hρ_dm : IsDensityMatrix (ρ_dep p) := by
+    rw [hρ_eq]
+    refine qth_diag_isDensityMatrix a (fun k => ?_) ?_
+    · fin_cases k <;> simp [a] <;> linarith
+    · simp [Fin.sum_univ_two, a]
+  have hloghalf : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
+    rw [Real.log_div (by norm_num) (by norm_num), Real.log_one]; ring
+  refine ⟨hρ_herm, hρ_dm, ?_, ?_, ?_⟩
+  · have hvn : vnEntropy (Matrix.diagonal (fun k => (a k : ℂ))) (qth_diag_isHermitian a) =
+        binEntropy (p / 2) := by
+      rw [qth_diag_vnEntropy a]
+      simp only [Fin.sum_univ_two, a, binEntropy]
+      norm_num; ring
+    simpa [hρ_eq] using hvn
+  · have hmod : modEnergy (Matrix.diagonal (fun k => (a k : ℂ)))
+        (Matrix.diagonal (fun k => (b k : ℂ))) (qth_diag_isHermitian a) (qth_diag_isHermitian b) =
+        Real.log 2 := by
+      rw [qth_diag_modEnergy a b]
+      simp only [Fin.sum_univ_two, a, b]
+      norm_num [hloghalf]; ring
+    simpa [hρ_eq, hσ_eq] using hmod
+  · have hrel : qRelEntropy (Matrix.diagonal (fun k => (a k : ℂ)))
+        (Matrix.diagonal (fun k => (b k : ℂ))) (qth_diag_isHermitian a) (qth_diag_isHermitian b) =
+        Real.log 2 - binEntropy (p / 2) := by
+      rw [qth_diag_qRelEntropy a b]
+      simp only [Fin.sum_univ_two, a, b, binEntropy]
+      norm_num [hloghalf]; ring
+    simpa [hρ_eq, hσ_eq] using hrel
 
 end QTH

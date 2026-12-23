@@ -52,13 +52,26 @@ theorem first_law_and_law3_blindness_witness :
      let K : ℝ → ℝ := fun s => -((1 / 3 + s) * Real.log (1 / 3) + (2 / 3 - s) * Real.log (2 / 3))
      let D : ℝ → ℝ := fun s => (K s - K 0) - (S s - S 0)
      let D' : ℝ → ℝ := fun s => Real.log ((1 / 3 + s) / (1 / 3)) - Real.log ((2 / 3 - s) / (2 / 3))
+     let σ : Matrix (Fin 2) (Fin 2) ℂ :=
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 / 3 : ℝ) : ℂ) else ((2 / 3 : ℝ) : ℂ))
+     let ρ : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun s =>
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 / 3 + s : ℝ) : ℂ) else ((2 / 3 - s : ℝ) : ℂ))
      HasDerivAt S (Real.log 2) 0 ∧
      HasDerivAt K (Real.log 2) 0 ∧
      HasDerivAt D 0 0 ∧
      0 < Real.log 2 ∧
      (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → HasDerivAt D (D' s) s) ∧
      HasDerivAt D' (9 / 2) 0 ∧
-     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → s ≠ 0 → 0 < D s)) :=
+     (∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 → s ≠ 0 → 0 < D s) ∧
+     (∃ hσ : σ.IsHermitian,
+       IsDensityMatrix σ ∧
+       (∀ j, 0 < hσ.eigenvalues j) ∧
+       ∀ s, -(1 / 3 : ℝ) < s → s < 2 / 3 →
+         ∃ hρ : (ρ s).IsHermitian,
+           IsDensityMatrix (ρ s) ∧
+           vnEntropy (ρ s) hρ = S s ∧
+           modEnergy (ρ s) σ hρ hσ = K s ∧
+           qRelEntropy (ρ s) σ hρ hσ = D s)) :=
   qth_thm_2_1
 
 /-- **Theorem 2.2 (Law 2 ↔ Noisy Holographic QEC Capacity Equivalence & Tensor-Network Threshold)** -/
@@ -78,7 +91,7 @@ theorem law2_noisy_qec_equivalence_and_tn_threshold :
       rtMinCutArea N ({0, 1} : Finset (Fin 4)) - (3 : ℝ) * (binEntropy (1 / 2) / Real.log 2) < 0) :=
   qth_thm_2_2
 
-/-- **Theorem 2.3 (Certified Depolarizing-Channel Monotonicity & State-Class Benchmark Table)** -/
+/-- **Theorem 2.3 (Matrix-Instantiated Depolarizing-Channel Monotonicity & State-Class Benchmark Table)** -/
 theorem state_class_depolarizing_benchmark_table :
     (∀ p : ℝ, 0 < p → p < 1 →
       0 < Real.log 2 - binEntropy (p / 2) ∧
@@ -91,7 +104,20 @@ theorem state_class_depolarizing_benchmark_table :
      (366 / 1000 : ℝ) < Real.log 2 - binEntropy (1 / 10) ∧
        Real.log 2 - binEntropy (1 / 10) < 369 / 1000 ∧
      (16 / 1000 : ℝ) < Real.log 2 - binEntropy (2 / 5) ∧
-       Real.log 2 - binEntropy (2 / 5) < 22 / 1000) :=
+       Real.log 2 - binEntropy (2 / 5) < 22 / 1000) ∧
+    (let σ : Matrix (Fin 2) (Fin 2) ℂ :=
+       Matrix.diagonal (fun _ : Fin 2 => ((1 / 2 : ℝ) : ℂ))
+     let ρ_dep : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun p =>
+       Matrix.diagonal (fun k : Fin 2 => if k = 0 then ((1 - p / 2 : ℝ) : ℂ) else ((p / 2 : ℝ) : ℂ))
+     ∃ hσ : σ.IsHermitian,
+       IsDensityMatrix σ ∧
+       (∀ j, 0 < hσ.eigenvalues j) ∧
+       ∀ p : ℝ, 0 < p → p < 1 →
+         ∃ hρ : (ρ_dep p).IsHermitian,
+           IsDensityMatrix (ρ_dep p) ∧
+           vnEntropy (ρ_dep p) hρ = binEntropy (p / 2) ∧
+           modEnergy (ρ_dep p) σ hρ hσ = Real.log 2 ∧
+           qRelEntropy (ρ_dep p) σ hρ hσ = Real.log 2 - binEntropy (p / 2)) :=
   qth_thm_2_3
 
 /-- **Theorem 3.1 (Continuum 4D HasDerivAt Quantum Raychaudhuri Identity & Casimir Ermakov–Pinney Bounce — BFLW 2016)** -/

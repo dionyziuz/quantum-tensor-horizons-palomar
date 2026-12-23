@@ -5,10 +5,10 @@ project:
   name: "Quantum Tensor Horizons and Modular QEC: Finite-Dimensional Relative Entropy, First-Order Blindness of Relative-Entropy Gravity Laws, Graph-Capacity Noise Thresholds, and 4D Semiclassical Horizons"
   description: >-
     A self-contained Lean 4 and Mathlib formalization suite of 8 theorems under namespace QTH
-    organized into three modular components spanning finite-dimensional quantum information
-    theory, scalar emergent-gravity state-class benchmarks, graph-theoretic min-cut noise
-    thresholds, and 4D semiclassical horizon calculus. Built directly on Mathlib's Hermitian
-    matrix spectrum (Matrix.IsHermitian.eigenvalues), single-variable real differential calculus
+    spanning finite-dimensional quantum information theory, matrix-instantiated emergent-gravity
+    state-class benchmarks, graph-theoretic min-cut noise thresholds, and 4D semiclassical
+    horizon calculus. Built directly on Mathlib's Hermitian matrix spectrum
+    (Matrix.IsHermitian.eigenvalues), single-variable real differential calculus
     (HasDerivAt, Filter.Tendsto), and finite-graph min-cuts with zero custom axioms and zero
     external Lean dependencies beyond Mathlib:
     (Part I, Theorems 1.1-1.2) Finite-dimensional Klein's inequality D(rho || sigma) >= 0 with
@@ -20,13 +20,16 @@ project:
     collapse, proved directly by invoking Theorem 1.1(1) in Lean (Theorem 1.2).
     (Part II, Theorems 2.1-2.3) Local-neighborhood First Law of Entanglement (S' = K') and strict
     first-order blindness of relative entropy (D'(0) = 0) from Klein's inequality on nhds 0,
-    witnessed on a scalar mixed thermal qubit sigma = diag(1/3, 2/3) with S'(0) = K'(0) = log 2 > 0,
-    D'(0) = 0, kernel-certified HasDerivAt D (D' s) s on (-1/3, 2/3) and HasDerivAt D' (9/2) 0,
-    and D(s) > 0 for s in (-1/3, 2/3) \ {0} (Theorem 2.1); linear rewriting of Law 2 under
-    delta D = delta K - delta S (for G_N > 0) paired with a 5-vertex TensorNetwork base-2
-    graph-capacity noise threshold (Theorem 2.2); and strictly decreasing depolarizing-channel
-    scalar relative entropy D_dep(p) = log 2 - binEntropy(p/2) on (0, 1) with certified rational
-    brackets for log 2 and p in {1/5, 1/2, 4/5} (Theorem 2.3).
+    formally instantiated on 2x2 complex diagonal density matrices sigma = diag(1/3, 2/3) and
+    rho(s) = diag(1/3 + s, 2/3 - s) (proving vnEntropy = S, modEnergy = K, qRelEntropy = D via
+    Theorem 1.2(1)-(2)) with S'(0) = K'(0) = log 2 > 0, D'(0) = 0, kernel-certified
+    HasDerivAt D (D' s) s on (-1/3, 2/3), HasDerivAt D' (9/2) 0, and D(s) > 0 for
+    s in (-1/3, 2/3) \ {0} (Theorem 2.1); linear rewriting of Law 2 under delta D = delta K -
+    delta S (for G_N > 0) paired with a 5-vertex TensorNetwork base-2 graph-capacity noise
+    threshold (Theorem 2.2); and strictly decreasing depolarizing-channel relative entropy
+    D_dep(p) = log 2 - binEntropy(p/2) on (0, 1) with certified rational brackets and explicit
+    2x2 complex matrix instantiation on sigma = I/2 and rho_dep(p) = diag(1 - p/2, p/2) proving
+    vnEntropy = binEntropy(p/2), modEnergy = log 2, and qRelEntropy = D_dep(p) (Theorem 2.3).
     (Part III, Theorems 3.1-3.3) Continuum 4D HasDerivAt quantum Raychaudhuri identity and
     Casimir Ermakov-Pinney bounce positivity, HasDerivAt L, energy conservation, HasDerivAt theta,
     and strict T_kk < 0 for G_N > 0 (Theorem 3.1); 4D Schwarzschild Page-time fraction
@@ -271,8 +274,12 @@ status:
     strictly positive eigenvalues of sigma, while Theorem 1.1(2) proves bipartite subadditivity
     for all bipartite density matrices including rank-deficient marginals, and Theorem 1.2(1)-(2)
     hold on arbitrary Hermitian matrices via Mathlib's totalized Real.log (log 0 = 0, log(-x) =
-    log|x|); (2) only Theorem 1.1(1) -> Theorem 1.2(3) is formally linked across theorems in Lean,
-    while Parts II-III are modular scalar-calculus and graph-cut companions; (3) Theorem 2.2(2)
+    log|x|); (2) inside Lean, Theorem 1.1(1) -> Theorem 1.2(3) -> Theorems 2.1(2) & 2.3 form a
+    kernel-checked Matrix chain (via a general finite-dimensional diagonal spectral bridge
+    instantiating IsDensityMatrix, vnEntropy, modEnergy, and qRelEntropy on explicit 2x2 complex
+    thermal and depolarizing qubits), and Stage I's TensorNetwork/rtMinCutArea definitions link
+    into Theorems 2.2(2) and 3.3(1), while Theorem 2.2(1) and Part III's 4D continuum calculus
+    (Theorems 3.1, 3.2, 3.3(2)) are modular real-calculus companions; (3) Theorem 2.2(2)
     and Theorem 3.3(1) evaluate purely graph-theoretic base-2 min-cut capacities (realized in
     Solution by 5-vertex star witnesses with vertex := fun _ _ _ => 0, without formalized QEC
     encoding/recovery maps), and Theorem 3.3(2) proves generalized-entropy concavity S_gen''(u_0)
@@ -328,8 +335,9 @@ fidelity:
     single-variable real calculus (HasDerivAt, Filter.Tendsto), and finite-graph min-cuts
     (TensorNetwork). Theorem 1.1(1) and Theorem 1.2(3) assume strictly positive eigenvalues of
     sigma while Theorem 1.1(2) holds for arbitrary rank-deficient marginals and Theorem 1.2(1)-(2)
-    use Mathlib's totalized Real.log; Theorems 2.1(2) and 2.3 are formulated on scalar binEntropy
-    functions rather than 2x2 Matrix instantiations of Part I; Theorem 2.2(2) and Theorem 3.3(1)
+    use Mathlib's totalized Real.log; Theorems 2.1(2) and 2.3 formally instantiate Part I's
+    Matrix definitions (IsDensityMatrix, vnEntropy, modEnergy, qRelEntropy) on explicit 2x2
+    complex diagonal thermal and depolarizing density matrices; Theorem 2.2(2) and Theorem 3.3(1)
     evaluate purely graph-theoretic base-2 edge-capacity min-cuts (witnessed with vertex := fun _ _ _ => 0)
     without formalizing QEC encoding/recovery channels; Theorem 3.1 formalizes the 4D semiclassical
     Raychaudhuri identity via single-point HasDerivAt along a twist-free null congruence; and
@@ -382,9 +390,13 @@ alignment:
       note: >-
         Proves: (1) for any S, K : R -> R with HasDerivAt S S' 0 and HasDerivAt K K' 0 obeying
         S(s) - S(0) <= K(s) - K(0) eventually on nhds 0, S' = K' and HasDerivAt (fun s => (K s - K 0)
-        - (S s - S 0)) 0 0; (2) explicit scalar mixed-qubit witness modeling sigma = diag(1/3, 2/3)
-        with S'(0) = K'(0) = log 2 > 0, D'(0) = 0, HasDerivAt D (D' s) s for all s in (-1/3, 2/3),
-        HasDerivAt D' (9/2) 0 (certifying D''(0) = 9/2), and D(s) > 0 for all s in (-1/3, 2/3) \ {0}.
+        - (S s - S 0)) 0 0; (2) explicit 2x2 complex diagonal mixed-qubit witness sigma =
+        diag(1/3, 2/3) and rho(s) = diag(1/3 + s, 2/3 - s) with S'(0) = K'(0) = log 2 > 0, D'(0) = 0,
+        HasDerivAt D (D' s) s for all s in (-1/3, 2/3), HasDerivAt D' (9/2) 0 (certifying
+        D''(0) = 9/2), D(s) > 0 for all s in (-1/3, 2/3) \ {0}, plus formal Part I Matrix
+        instantiation proving IsDensityMatrix sigma, positive sigma eigenvalues, and for all s in
+        (-1/3, 2/3) IsDensityMatrix (rho s), vnEntropy (rho s) = S s, modEnergy (rho s) sigma = K s,
+        and qRelEntropy (rho s) sigma = D s (via Theorem 1.2(1)-(2)).
     - source: "Theorem 2.2 — Linear rewriting of Law 2 and five-vertex graph min-cut noise threshold"
       lean: "QTH.law2_noisy_qec_equivalence_and_tn_threshold"
       module: "Challenge"
@@ -398,15 +410,20 @@ alignment:
         and p : R, 0 < rtMinCutArea N {0, 1} - k * (binEntropy p / Real.log 2) <-> k * binEntropy p
         < 2 * Real.log 2, surviving for k = 1 on all p in (0, 1) and failing for k = 3 at p = 1/2
         (realized in Solution by a 5-vertex star witness with vertex := fun _ _ _ => 0).
-    - source: "Theorem 2.3 — Depolarizing-channel scalar monotonicity and certified rational brackets"
+    - source: "Theorem 2.3 — Matrix-instantiated depolarizing-channel monotonicity and certified rational brackets"
       lean: "QTH.state_class_depolarizing_benchmark_table"
       module: "Challenge"
       status: "proved"
       note: >-
         Proves for all p in (0, 1) that 0 < Real.log 2 - binEntropy (p / 2) < Real.log 2 and that
-        p -> Real.log 2 - binEntropy (p / 2) is strictly decreasing on (0, 1), plus certified rational
+        p -> Real.log 2 - binEntropy (p / 2) is strictly decreasing on (0, 1); certifies rational
         brackets for Real.log 2 in (0.6931, 0.6932) and Real.log 2 - binEntropy (p / 2) at p = 1/5
-        in (0.366, 0.369), p = 1/2 in (0.130, 0.132), and p = 4/5 in (0.016, 0.022).
+        in (0.366, 0.369), p = 1/2 in (0.130, 0.132), and p = 4/5 in (0.016, 0.022); and formally
+        instantiates Part I's Matrix definitions on sigma = diag(1/2, 1/2) and rho_dep(p) =
+        diag(1 - p/2, p/2) proving IsDensityMatrix sigma, positive sigma eigenvalues, and for all
+        p in (0, 1) IsDensityMatrix (rho_dep p), vnEntropy (rho_dep p) = binEntropy (p / 2),
+        modEnergy (rho_dep p) sigma = Real.log 2, and qRelEntropy (rho_dep p) sigma =
+        Real.log 2 - binEntropy (p / 2).
     - source: "Theorem 3.1 — Continuum 4D HasDerivAt quantum Raychaudhuri identity and Casimir Ermakov-Pinney bounce"
       lean: "QTH.continuum_raychaudhuri_and_casimir_bounce"
       module: "Challenge"
