@@ -6,19 +6,22 @@ public import Mathlib
 
 /-!
 # Quantum Tensor Horizons (QTH): General Finite-Dimensional Quantum Entropy,
-  4D Semiclassical Raychaudhuri Focusing, Type II₁ Page Turnover, and Dynamical Tensor Networks
+  4D Semiclassical Raychaudhuri Focusing, Schwarzschild Page Turnover, and Dynamical Tensor Networks
 
 Author: Edwin Jongsma
 
 Standalone Lean 4 + Mathlib specification of 8 theorems organized into two parts:
-- **Part I — Discrete Horizon Foundation (Theorems 1.1–1.4):** Discrete QFC ↔ concavity ↔ GSL +
-  3-qubit von Neumann SSA witness; discrete Raychaudhuri + QFC ⟹ QNEC + classical NEC-violation
-  witness; sharp covariant species bound; layered horizon tensor-network focusing & ringdown.
+- **Part I — Discrete Horizon Foundation (Theorems 1.1–1.4):** Discrete QFC ↔ concavity of
+  generalized entropy, and (under Discrete QFC) asymptotic non-negative expansion ↔ discrete GSL,
+  plus a normalized 3-qubit von Neumann SSA witness; discrete Raychaudhuri + QFC ⟹ QNEC +
+  classical NEC-violation witness; sharp covariant species bound; layered horizon tensor-network
+  focusing & ringdown.
 - **Part II — General QIT, Continuum 4D Gravity & Dynamical Tensor Networks (Theorems 2.1–2.4):**
   General finite-dimensional Klein's inequality & bipartite subadditivity; 4D `HasDerivAt`
   Quantum Raychaudhuri identity, Casimir Ermakov–Pinney bounce & species-bound equivalence;
-  Type II₁ two-sided Page sandwich, exact Page-time formula & certified 6-point greybody κ table;
-  direct Stage I `TensorNetwork` dynamical Page-curve turnover & `Filter.Tendsto` continuum QFC limit.
+  two-sided 4D Schwarzschild Page-curve sandwich, exact Page-time formula & certified 6-point
+  greybody κ table; direct Stage I `TensorNetwork` dynamical Page-curve turnover &
+  `Filter.Tendsto` continuum QFC limit.
 -/
 
 namespace QTH
@@ -313,7 +316,7 @@ theorem continuum_raychaudhuri_casimir_and_species_bound :
      (∀ (β x : ℝ), β ≠ 0 → 1 < x → 0 < 2 * β ^ 2 * x * (x - 1))) := by
   sorry
 
-/-- **Theorem 2.3 (Type II₁ Page-Curve Two-Sided Sandwich, Exact Page Time & Greybody κ Table)** -/
+/-- **Theorem 2.3 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
 theorem page_curve_sandwich_and_greybody_table :
     (∀ κ : ℝ, 0 < κ →
       0 < tPageFrac κ ∧ tPageFrac κ < 1 ∧

@@ -2,28 +2,29 @@
 version: "v0.4"
 
 project:
-  name: "Quantum Tensor Horizons: Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Type II_1 Page Turnover, and Dynamical Tensor Networks"
+  name: "Quantum Tensor Horizons: Finite-Dimensional Quantum Entropy, 4D Semiclassical Raychaudhuri Focusing, Schwarzschild Page Turnover, and Dynamical Tensor Networks"
   description: >-
     A self-contained Lean 4 and Mathlib formalization of 8 theorems under namespace QTH uniting
     discrete horizon focusing, general finite-dimensional quantum information theory, continuum
-    4D semiclassical Raychaudhuri calculus, Type II_1 black-hole Page-curve turnover, and
+    4D semiclassical Raychaudhuri calculus, scalar 4D Schwarzschild Page-curve turnover, and
     graph-theoretic dynamical tensor-network min-cut geometry. Built directly on Mathlib's
     Hermitian matrix spectrum (Matrix.IsHermitian.eigenvalues), real calculus (HasDerivAt,
     Filter.Tendsto), and finite-graph cuts with zero custom axioms and zero external Lean
     dependencies beyond Mathlib, this repository establishes two parts:
     (Part I, Theorems 1.1-1.4 — Discrete Horizon Foundation) Equivalence of discrete Quantum
-    Focusing (DiscreteQFC) with discrete concavity of generalized entropy and the discrete
-    Generalized Second Law (GSL) under asymptotic non-negative expansion, together with a
-    normalized 3-qubit horizon slice state witnessing strict finite-dimensional von Neumann
-    strong subadditivity S(ABC) + S(B) < S(AB) + S(BC) (Theorem 1.1); derivation of the discrete
-    Quantum Null Energy Condition (QNEC) from DiscreteQFC and the discrete null Raychaudhuri
-    equation, paired with a concrete non-vacuous horizon witness obeying Raychaudhuri,
-    DiscreteQFC, and strict QNEC while strictly violating the classical Null Energy Condition
-    T_vv(k) < 0 for all k (Theorem 1.2); covariant light-sheet derivation of the discrete
-    species bound N_sp <= l_UV^2 / (4 G_N s_0) via exact extensive area cancellation together
-    with an exact threshold sharpness witness for all N_sp >= 1 and G_N, A_0, s_0 > 0
-    (Theorem 1.3); and layered horizon tensor-network focusing, isometric-layer saturation
-    (quantumExpansion = 0), and a concrete qubit (chi = 2) ringdown witness (Theorem 1.4).
+    Focusing (DiscreteQFC) with discrete concavity of generalized entropy and (under DiscreteQFC)
+    equivalence of asymptotic non-negative expansion with the discrete Generalized Second Law
+    (GSL), together with a normalized 3-qubit horizon slice state witnessing strict
+    finite-dimensional von Neumann strong subadditivity S(ABC) + S(B) < S(AB) + S(BC)
+    (Theorem 1.1); derivation of the discrete Quantum Null Energy Condition (QNEC) from
+    DiscreteQFC and the discrete null Raychaudhuri equation, paired with a concrete non-vacuous
+    horizon witness obeying Raychaudhuri, DiscreteQFC, and strict QNEC while strictly violating
+    the classical Null Energy Condition T_vv(k) < 0 for all k (Theorem 1.2); covariant
+    light-sheet derivation of the discrete species bound N_sp <= l_UV^2 / (4 G_N s_0) via exact
+    extensive area cancellation together with an exact threshold sharpness witness for all
+    N_sp >= 1 and G_N, A_0, s_0 > 0 (Theorem 1.3); and layered horizon tensor-network focusing,
+    isometric-layer saturation (quantumExpansion = 0), and a concrete qubit (chi = 2) ringdown
+    witness (Theorem 1.4).
     (Part II, Theorems 2.1-2.4 — General QIT, Continuum 4D Gravity, and Dynamical Tensor
     Networks) General finite-dimensional Klein's inequality D(rho || sigma) >= 0 with equality
     iff rho = sigma for arbitrary finite types n and density matrices rho, sigma with strictly
@@ -34,18 +35,19 @@ project:
     negative null stress-energy T_kk < 0, and 4D conformal-QNEC species-bound equivalence plus
     sub-species defocusing 2 beta^2 x (x - 1) > 0 for all real x > 1, beta != 0 (Theorem 2.2);
     exact 4D Schwarzschild Page-time fraction tPageFrac(kappa) = 1 - (kappa/(1+kappa))^(3/2),
-    strict monotonicity in kappa > 0, two-sided Page entropy sandwich with endpoint vanishing,
-    strict interior turnover, and maximizer trapping, plus certified rational interval bounds
-    across six physical greybody ratios kappa in {1, 4/3, 1.35, 1.484, 3/2, 1.623}
+    strict monotonicity in kappa > 0, two-sided scalar Page entropy sandwich with endpoint
+    vanishing, strict interior turnover, and maximizer trapping, plus certified rational interval
+    bounds across six physical greybody ratios kappa in {1, 4/3, 1.35, 1.484, 3/2, 1.623}
     (Theorem 2.3); and a genuine graph-theoretic evaporating family of 4-boundary TensorNetwork
     graphs (continuing Stage I quantum-tensor-entropy-palomar) whose Stage I Ryu-Takayanagi
     min-cut area rtMinCutArea exhibits a strict Page-curve turnover (0 < 4 and 0 < 4 at slices
     0, 2, 4) and discrete concavity on the evaporation window k <= 2, together with a
     Filter.Tendsto continuum limit showing that rescaled discrete generalized entropy second
-    differences converge to A''/(4 G_N) + S'' as h -> 0+ and imply continuum QFC (Theorem 2.4).
-    Infinite-dimensional Type III_1 algebraic QFT, Tomita-Takesaki modular theory, and general
-    interacting 4D QFC remain outside the scope of this finite-dimensional and semiclassical
-    formalization and are not proved or claimed here.
+    differences converge to A''/(4 G_N) + S'' as h -> 0+, so eventual discrete QFC for
+    sufficiently small h > 0 implies continuum QFC A''/(4 G_N) + S'' <= 0 (Theorem 2.4).
+    Infinite-dimensional Type III_1 algebraic QFT, Type II_1 von Neumann algebras,
+    Tomita-Takesaki modular theory, and general interacting 4D QFC remain outside the scope of
+    this finite-dimensional and semiclassical formalization and are not proved or claimed here.
   authors:
     - "Edwin Jongsma"
   license: "MIT"
@@ -124,20 +126,52 @@ sources:
       - "Oskar Klein"
     id: "https://doi.org/10.1007/BF01342536"
     type: "paper"
-    relationship: "background"
+    relationship: "independently-proves"
     note: >-
       Original proof of Klein's inequality D(rho || sigma) >= 0 formalized for arbitrary finite
-      dimensions in Theorem 2.1.
+      dimensions in Theorem 2.1(1).
   - title: "Entropy inequalities"
     authors:
       - "Huzihiro Araki"
       - "Elliott H. Lieb"
     id: "https://doi.org/10.1007/BF01646092"
     type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Original proof of finite-dimensional bipartite subadditivity of von Neumann entropy
+      formalized in Theorem 2.1(2).
+  - title: "Entropy evaporated by a black hole"
+    authors:
+      - "Wojciech H. Zurek"
+    id: "https://doi.org/10.1103/PhysRevLett.49.1683"
+    type: "paper"
     relationship: "background"
     note: >-
-      Established finite-dimensional bipartite subadditivity of von Neumann entropy formalized
-      in Theorem 2.1.
+      Introduced the canonical radiation-to-black-hole entropy ratio kappa = 4/3 certified in
+      Theorem 2.3(3).
+  - title: "Time dependence of Hawking radiation entropy"
+    authors:
+      - "Don N. Page"
+    id: "https://doi.org/10.1088/1475-7516/2013/09/028"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Detailed 4D Schwarzschild Page-time fraction analysis across massless particle species
+      ratios kappa formalized in Theorem 2.3.
+  - title: "Holographic duality from random tensor networks"
+    authors:
+      - "Patrick Hayden"
+      - "Sepehr Nezami"
+      - "Xiao-Liang Qi"
+      - "Nathaniel Thomas"
+      - "Michael Walter"
+      - "Zhao Yang"
+    id: "https://doi.org/10.1007/JHEP11(2016)009"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Random tensor-network Ryu-Takayanagi min-cut framework motivating the dynamical
+      evaporating TensorNetwork construction in Theorem 2.4.
   - title: "Black holes and large N species solution to the hierarchy problem"
     authors:
       - "Gia Dvali"
@@ -311,12 +345,12 @@ alignment:
         null stress-energy T_kk < 0 for all G > 0, U : R; (3) 4D conformal-QNEC species-bound
         equivalence for S' != 0, extensive area cancellation for A > 0, and sub-species defocusing
         0 < 2 beta^2 x (x - 1) for beta != 0 and 1 < x.
-    - source: "Theorem 2.3 — Type II_1 Page-curve two-sided sandwich, exact Page time, and certified greybody kappa table"
+    - source: "Theorem 2.3 — Two-sided 4D Schwarzschild Page-curve sandwich, exact Page time, and certified greybody kappa table"
       lean: "QTH.page_curve_sandwich_and_greybody_table"
       module: "Challenge"
       status: "proved"
       note: >-
-        Proves: (1) for all kappa > 0, tPageFrac kappa in (0, 1), uniquely balances
+        Proves: (1) for all kappa > 0, tPageFrac kappa in (0, 1), balances
         kappa * (1 - (1 - tau)^(2/3)) = (1 - tau)^(2/3), and is strictly decreasing in kappa;
         (2) for S_BH0 > 0, kappa > 0, 0 <= delta < pageCurve S_BH0 kappa (tPageFrac kappa), and any
         S_rad sandwiched between max 0 (P tau - delta) and P tau on [0, 1], S_rad 0 = S_rad 1 = 0,

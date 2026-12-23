@@ -142,7 +142,7 @@ theorem continuum_raychaudhuri_casimir_and_species_bound :
      (∀ (β x : ℝ), β ≠ 0 → 1 < x → 0 < 2 * β ^ 2 * x * (x - 1))) :=
   qth_p2_target_6
 
-/-- **Theorem 2.3 (Type II₁ Page-Curve Two-Sided Sandwich, Exact Page Time & Greybody κ Table)** -/
+/-- **Theorem 2.3 (Two-Sided 4D Schwarzschild Page-Curve Sandwich, Exact Page Time & Greybody κ Table)** -/
 theorem page_curve_sandwich_and_greybody_table :
     (∀ κ : ℝ, 0 < κ →
       0 < tPageFrac κ ∧ tPageFrac κ < 1 ∧
