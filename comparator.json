@@ -22,7 +22,6 @@
     "QTH.secondDiff",
     "QTH.tPageFrac",
     "QTH.pageCurve",
-    "QTH.TensorNetwork",
     "QTH.tnCutEdges",
     "QTH.rtCutBond",
     "QTH.homologousCuts",
